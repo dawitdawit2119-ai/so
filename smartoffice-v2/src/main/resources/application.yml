@@ -6,7 +6,7 @@ spring:
       enabled: true
 
   datasource:
-    url: jdbc:postgresql://localhost:5433/smartoffice_v2
+    url: jdbc:postgresql://localhost:5434/smartoffice_v2
     username: postgres
     password: postgrespassword
     driver-class-name: org.postgresql.Driver

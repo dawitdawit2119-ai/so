@@ -1,0 +1,113 @@
+package com.smartoffice.iam.application;
+
+import com.smartoffice.iam.application.port.EmployeeRepositoryPort;
+import com.smartoffice.iam.application.port.PositionAssignmentRepositoryPort;
+import com.smartoffice.iam.application.port.PositionRepositoryPort;
+import com.smartoffice.iam.domain.Employee;
+import com.smartoffice.iam.domain.Position;
+import com.smartoffice.iam.domain.PositionAssignment;
+import com.smartoffice.iam.domain.event.IamEvents;
+import com.smartoffice.kernel.context.RequestContextHolder;
+import com.smartoffice.kernel.error.ConflictException;
+import com.smartoffice.kernel.error.NotFoundException;
+import com.smartoffice.kernel.outbox.TransactionalOutboxPublisher;
+import com.smartoffice.kernel.schema.SchemaRegistry;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class EmployeeService {
+
+    public static final String SCHEMA_ENTITY = "employee";
+
+    private final EmployeeRepositoryPort employees;
+    private final PositionRepositoryPort positions;
+    private final PositionAssignmentRepositoryPort assignments;
+    private final SchemaRegistry schemaRegistry;
+    private final TransactionalOutboxPublisher outbox;
+
+    public EmployeeService(EmployeeRepositoryPort employees, PositionRepositoryPort positions,
+                           PositionAssignmentRepositoryPort assignments, SchemaRegistry schemaRegistry,
+                           TransactionalOutboxPublisher outbox) {
+        this.employees = employees;
+        this.positions = positions;
+        this.assignments = assignments;
+        this.schemaRegistry = schemaRegistry;
+        this.outbox = outbox;
+    }
+
+    @Transactional
+    public Employee create(String displayName, Map<String, Object> attributes) {
+        String tenantId = RequestContextHolder.required().tenantId();
+        Map<String, Object> validated = schemaRegistry.validated(tenantId, SCHEMA_ENTITY, attributes);
+        Object email = validated.get(Employee.ATTR_EMAIL);
+        if (email != null && employees.existsByAttribute(tenantId, Employee.ATTR_EMAIL, String.valueOf(email))) {
+            throw new ConflictException("employee_email_already_exists",
+                    "An employee with email '" + email + "' already exists");
+        }
+        return employees.save(Employee.create(tenantId, displayName, validated));
+    }
+
+    @Transactional(readOnly = true)
+    public Employee get(String id) {
+        String tenantId = RequestContextHolder.required().tenantId();
+        return employees.findById(tenantId, id).orElseThrow(() -> NotFoundException.of("employee", id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Employee> list() {
+        return employees.findAll(RequestContextHolder.required().tenantId());
+    }
+
+    @Transactional
+    public Employee updateAttributes(String id, Map<String, Object> attributes) {
+        String tenantId = RequestContextHolder.required().tenantId();
+        Employee employee = get(id);
+        employee.updateAttributes(schemaRegistry.validated(tenantId, SCHEMA_ENTITY, attributes));
+        return employees.save(employee);
+    }
+
+    @Transactional
+    public Employee activate(String id) {
+        Employee employee = get(id);
+        employee.activate();
+        return employees.save(employee);
+    }
+
+    @Transactional
+    public Employee deactivate(String id) {
+        Employee employee = get(id);
+        employee.deactivate();
+        return employees.save(employee);
+    }
+
+    /** Assign an employee to a position; the resulting assignment is the platform's actor identity. */
+    @Transactional
+    public PositionAssignment assignToPosition(String employeeId, String positionId) {
+        String tenantId = RequestContextHolder.required().tenantId();
+        Employee employee = get(employeeId);
+        Position position = positions.findById(tenantId, positionId)
+                .orElseThrow(() -> NotFoundException.of("position", positionId));
+
+        boolean alreadyAssigned = assignments.findActiveByEmployee(tenantId, employeeId).stream()
+                .anyMatch(a -> a.positionId().equals(positionId));
+        if (alreadyAssigned) {
+            throw new ConflictException("employee_already_assigned_to_position",
+                    "Employee already holds this position");
+        }
+
+        PositionAssignment assignment = assignments.save(
+                PositionAssignment.create(tenantId, employee.id(), position.id(), position.departmentId()));
+        outbox.stage(IamEvents.EmployeeAssigned.NAME, "PositionAssignment", assignment.id(),
+                new IamEvents.EmployeeAssigned(assignment.id(), employeeId, positionId, position.departmentId()));
+        return assignment;
+    }
+
+    @Transactional(readOnly = true)
+    public List<PositionAssignment> assignments(String employeeId) {
+        return assignments.findActiveByEmployee(RequestContextHolder.required().tenantId(), employeeId);
+    }
+}
