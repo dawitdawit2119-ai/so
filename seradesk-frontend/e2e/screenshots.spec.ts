@@ -66,4 +66,17 @@ test("capture screens", async ({ page }) => {
   await page.goto("/");
   await page.waitForTimeout(600);
   await page.screenshot({ path: "shots/05-dashboard.png" });
+
+  for (const [route, name] of [
+    ["/approvals", "06-approvals"],
+    ["/inbox", "07-inbox"],
+    ["/identity", "08-identity"],
+    ["/delegations", "09-delegations"],
+    ["/templates", "10-templates"],
+    ["/notifications", "11-notifications"],
+  ] as const) {
+    await page.goto(route);
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `shots/${name}.png` });
+  }
 });

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { api, ApiError, type FlowResponse, type LetterResponse } from "@/lib/api";
-import { Button, Card, EmptyState, ErrorNote, ListSkeleton, Modal, TextArea, TimeAgo } from "@/components/ui";
+import { Button, Card, EmptyState, ErrorNote, ListSkeleton, Modal, PageTitle, TextArea, TimeAgo } from "@/components/ui";
 import { useToast } from "@/lib/toast";
 
 interface QueueItem {
@@ -70,7 +70,12 @@ export default function ApprovalsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-[22px] font-normal text-ink">Waiting for my approval</h1>
+      <div>
+        <PageTitle>Waiting for my approval</PageTitle>
+        <p className="mt-1 text-sm text-ink-soft">
+          Letters routed to your position through the reporting line.
+        </p>
+      </div>
       <ErrorNote message={error} />
       <Card>
         {items === null && <ListSkeleton rows={4} />}
@@ -81,14 +86,14 @@ export default function ApprovalsPage() {
               <div>
                 <Link
                   href={`/letters/${flow.letterId}`}
-                  className="text-sm font-medium text-primary-700 hover:underline"
+                  className="text-sm font-medium text-ink hover:text-primary-700 hover:underline"
                 >
                   {letter?.subject || flow.letterId}
                 </Link>
-                <p className="text-xs text-slate-400">
+                <p className="mt-0.5 text-xs text-slate-400">
                   {letter?.letterType} · waiting <TimeAgo iso={flow.createdAt} />
                   {letter?.urgent && (
-                    <span className="ml-2 rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
+                    <span className="ml-2 rounded-md bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600">
                       URGENT
                     </span>
                   )}

@@ -8,12 +8,14 @@ import {
   Card,
   EmptyState,
   ErrorNote,
-  Input,
+  ListSkeleton,
   Modal,
+  PageTitle,
+  Segmented,
+  Select,
   StatusBadge,
   TextArea,
   TimeAgo,
-  ListSkeleton,
 } from "@/components/ui";
 import { useToast } from "@/lib/toast";
 
@@ -97,21 +99,14 @@ export default function InboxPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-[22px] font-normal text-ink">Incoming letters</h1>
-        <div className="flex rounded-lg border border-slate-200 bg-white p-0.5">
-          {CHANNELS.map((c) => (
-            <button
-              key={c}
-              onClick={() => setChannel(c)}
-              className={`rounded-md px-3 py-1 text-xs font-semibold ${
-                channel === c ? "bg-primary-600 text-white" : "text-slate-500 hover:bg-slate-100"
-              }`}
-            >
-              {c}
-            </button>
-          ))}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <PageTitle>Incoming letters</PageTitle>
+          <p className="mt-1 text-sm text-ink-soft">
+            Letters dispatched to your position — for action, copy, or information.
+          </p>
         </div>
+        <Segmented options={CHANNELS} value={channel} onChange={setChannel} />
       </div>
       <ErrorNote message={error} />
       <Card>
@@ -123,7 +118,7 @@ export default function InboxPage() {
               <div>
                 <Link
                   href={`/letters/${delivery.letterId}`}
-                  className="text-sm font-medium text-primary-700 hover:underline"
+                  className="text-sm font-medium text-ink hover:text-primary-700 hover:underline"
                   onClick={() => api.patch(`/api/v2/deliveries/${delivery.id}/seen`).catch(() => {})}
                 >
                   {letter?.subject || delivery.letterId}
@@ -192,12 +187,9 @@ export default function InboxPage() {
       {reassigning && (
         <Modal title="Reassign to a direct report" onClose={() => setReassigning(null)}>
           <div className="space-y-4">
-            <label className="block text-sm">
-              <span className="mb-1.5 block text-xs font-medium text-ink-soft">
-                Direct report to hand this to
-              </span>
-              <select
-                className="h-10 w-full rounded-lg border border-outline bg-white px-3 text-sm"
+            <div>
+              <Select
+                label="Direct report to hand this to"
                 value={target}
                 onChange={(e) => setTarget(e.target.value)}
               >
@@ -207,13 +199,13 @@ export default function InboxPage() {
                     {position.title}
                   </option>
                 ))}
-              </select>
+              </Select>
               {directReports.length === 0 && (
                 <span className="mt-1 block text-xs text-slate-400">
                   No positions report to yours.
                 </span>
               )}
-            </label>
+            </div>
             <TextArea label="Remark (optional)" value={remark} onChange={(e) => setRemark(e.target.value)} />
             <ErrorNote message={error} />
             <Button

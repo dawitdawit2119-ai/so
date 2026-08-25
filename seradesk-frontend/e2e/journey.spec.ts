@@ -144,8 +144,14 @@ test("director approves from the queue and dispatches with a reference number", 
   await page.goto(letterUrl);
   await expect(page.getByText("APPROVED").first()).toBeVisible();
   await page.getByRole("button", { name: "Dispatch" }).click();
-  // Pick the expert position in the recipients picker (first of the two pickers).
-  await page.getByRole("button", { name: users.expert.label }).first().click();
+  // Scope to the recipients picker — the CC picker renders the same position
+  // buttons and can finish loading first, which would mis-route the letter.
+  const recipientsSection = page
+    .locator("div")
+    .filter({ has: page.getByText("Recipients (for action)") })
+    .last();
+  await recipientsSection.getByRole("button", { name: users.expert.label }).click();
+  await expect(recipientsSection.getByText(/Selected:.*E2E Expert/)).toBeVisible();
   await page.getByRole("button", { name: "Dispatch with reference number" }).click();
   await expect(page.getByText(/E2E\/\d{4}\/\d{4}/).first()).toBeVisible();
 });
@@ -157,7 +163,7 @@ test("expert receives the letter in the inbox and accepts it", async ({ page }) 
   await expect(page.getByRole("link", { name: "E2E Budget Request" })).toBeVisible();
   await page.getByRole("button", { name: "Accept" }).click();
   await page.getByRole("button", { name: "Confirm" }).click();
-  await expect(page.getByText("ACCEPTED")).toBeVisible();
+  await expect(page.getByText("ACCEPTED", { exact: true })).toBeVisible();
 });
 
 test("notifications arrive from the event stream", async ({ page }) => {

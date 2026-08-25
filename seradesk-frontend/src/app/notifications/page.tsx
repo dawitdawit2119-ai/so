@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type NotificationResponse } from "@/lib/api";
-import { Button, Card, EmptyState, ErrorNote, ListSkeleton, TimeAgo } from "@/components/ui";
+import { Button, Card, EmptyState, ErrorNote, ListSkeleton, PageTitle, TimeAgo } from "@/components/ui";
 
 export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<NotificationResponse[] | null>(null);
@@ -33,12 +33,13 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-[22px] font-normal text-ink">Notifications</h1>
+      <div>
+        <PageTitle>Notifications</PageTitle>
+        <p className="mt-1 text-sm text-ink-soft">Events from the letters and identity streams.</p>
+      </div>
       <ErrorNote message={error} />
       <Card>
-        {notifications === null && (
-          <p className="py-6 text-center text-sm text-slate-400">Loading…</p>
-        )}
+        {notifications === null && <ListSkeleton rows={5} />}
         {notifications?.length === 0 && <EmptyState message="Nothing yet." />}
         <ul className="divide-y divide-slate-100">
           {notifications?.map((notification) => (
@@ -48,9 +49,16 @@ export default function NotificationsPage() {
                 notification.read ? "opacity-50" : ""
               }`}
             >
-              <div>
-                <p className="text-sm font-medium text-slate-700">{notification.eventName}</p>
-                <p className="text-xs text-slate-400"><TimeAgo iso={notification.createdAt} /></p>
+              <div className="flex items-start gap-2.5">
+                <span
+                  className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                    notification.read ? "bg-slate-200" : "bg-primary-500"
+                  }`}
+                />
+                <div>
+                  <p className="text-sm font-medium text-ink">{notification.eventName}</p>
+                  <p className="text-xs text-slate-400"><TimeAgo iso={notification.createdAt} /></p>
+                </div>
               </div>
               {!notification.read && (
                 <Button variant="ghost" onClick={() => markRead(notification.id)}>

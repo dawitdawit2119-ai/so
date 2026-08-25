@@ -12,7 +12,7 @@ import {
   parseLayout,
   type CanvasElement,
 } from "@/components/canvas/types";
-import { Button, ErrorNote, Input, Modal, StatusBadge } from "@/components/ui";
+import { Button, ErrorNote, Input, Modal, PageTitle, StatusBadge } from "@/components/ui";
 import { downloadDataUrl, exportPdfFromImages } from "@/lib/exporters";
 
 const CanvasEditor = dynamic(
@@ -131,8 +131,13 @@ export default function TemplateStudioPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-[22px] font-normal text-ink">Template studio</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <PageTitle>Template studio</PageTitle>
+          <p className="mt-1 text-sm text-ink-soft">
+            Design the letterheads and layers behind every official PDF.
+          </p>
+        </div>
         <Button onClick={() => setCreating(true)}>New template</Button>
       </div>
       <ErrorNote message={error} />
@@ -147,13 +152,13 @@ export default function TemplateStudioPage() {
             <button
               key={template.id}
               onClick={() => open(template)}
-              className={`w-full rounded-lg border px-3 py-2 text-left text-sm ${
+              className={`w-full rounded-xl border px-3.5 py-2.5 text-left text-sm shadow-sm transition-all ${
                 current?.id === template.id
-                  ? "border-primary-400 bg-primary-50"
-                  : "border-slate-200 bg-white hover:border-primary-300"
+                  ? "border-primary-400 bg-white shadow-glow"
+                  : "border-outline bg-white hover:border-slate-300"
               }`}
             >
-              <span className="block font-medium text-slate-700">{template.name}</span>
+              <span className="block font-medium text-ink">{template.name}</span>
               <span className="mt-1 flex items-center justify-between">
                 <span className="text-[10px] text-slate-400">
                   {template.departmentId ? "department" : "tenant-wide"}
@@ -196,7 +201,7 @@ export default function TemplateStudioPage() {
             </div>
           </div>
         ) : (
-          <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-slate-300 py-24 text-sm text-slate-400">
+          <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white/60 py-24 text-sm text-slate-400">
             Select a template on the left, or create a new one.
           </div>
         )}

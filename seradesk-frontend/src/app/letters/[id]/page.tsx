@@ -32,6 +32,7 @@ import {
   Input,
   Modal,
   StatusBadge,
+  TextArea,
   formatDate,
 } from "@/components/ui";
 
@@ -224,11 +225,17 @@ export default function LetterDetailPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-normal text-ink">{letter.subject || "(no subject)"}</h1>
-          <p className="mt-1 flex items-center gap-3 text-sm text-slate-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">
+            {letter.subject || "(no subject)"}
+          </h1>
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft">
             <StatusBadge status={letter.status} />
             <span>{letter.letterType}</span>
-            {letter.referenceNumber && <span className="font-mono">{letter.referenceNumber}</span>}
+            {letter.referenceNumber && (
+              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-ink">
+                {letter.referenceNumber}
+              </span>
+            )}
             {letter.dispatchedAtEthiopian && <span>{letter.dispatchedAtEthiopian}</span>}
           </p>
         </div>
@@ -333,7 +340,7 @@ export default function LetterDetailPage() {
       <Card
         title="Attachments"
         actions={
-          <label className="cursor-pointer rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+          <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-outline bg-white px-3.5 text-sm font-medium text-ink shadow-sm transition-all hover:border-slate-300 hover:bg-slate-50">
             <span className="flex items-center gap-1.5">
               <Paperclip size={14} /> Add file
             </span>
@@ -350,9 +357,9 @@ export default function LetterDetailPage() {
           {attachments.map((attachment) => (
             <li
               key={attachment.id}
-              className="flex items-center justify-between rounded-lg border border-slate-100 px-3 py-2 text-sm"
+              className="flex items-center justify-between rounded-lg border border-outline bg-white px-3.5 py-2.5 text-sm transition-colors hover:border-slate-300"
             >
-              <span className="flex items-center gap-2 text-slate-700">
+              <span className="flex items-center gap-2 text-ink">
                 <Paperclip size={14} className="text-slate-400" />
                 {attachment.fileName}
                 <span className="text-xs text-slate-400">
@@ -377,17 +384,18 @@ export default function LetterDetailPage() {
 
       <Card title="History">
         {history.length === 0 && <EmptyState message="No actions yet." />}
-        <ol className="space-y-2">
+        <ol className="relative ml-1.5 space-y-5 border-l border-slate-200 pl-6">
           {history.map((action) => (
-            <li key={action.id} className="flex items-start gap-3 text-sm">
-              <StatusBadge status={action.action} />
-              <div>
-                {action.remark && <p className="text-slate-700">{action.remark}</p>}
-                <p className="text-xs text-slate-400">
+            <li key={action.id} className="relative text-sm">
+              <span className="absolute -left-[31px] top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-primary-500 shadow-sm" />
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge status={action.action} />
+                <span className="text-xs text-slate-400">
                   {formatDate(action.createdAt)}
                   {action.createdAtEthiopian && ` · ${action.createdAtEthiopian}`}
-                </p>
+                </span>
               </div>
+              {action.remark && <p className="mt-1.5 leading-6 text-ink-soft">{action.remark}</p>}
             </li>
           ))}
         </ol>
@@ -401,15 +409,12 @@ export default function LetterDetailPage() {
               value={editSubject}
               onChange={(e) => setEditSubject(e.target.value)}
             />
-            <label className="block text-sm">
-              <span className="mb-1 block font-medium text-slate-600">Body</span>
-              <textarea
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                rows={10}
-                value={editBody}
-                onChange={(e) => setEditBody(e.target.value)}
-              />
-            </label>
+            <TextArea
+              label="Body"
+              rows={10}
+              value={editBody}
+              onChange={(e) => setEditBody(e.target.value)}
+            />
             <ErrorNote message={error} />
             <Button className="w-full" onClick={saveContent} disabled={busy}>
               {busy ? "Saving…" : "Save changes"}

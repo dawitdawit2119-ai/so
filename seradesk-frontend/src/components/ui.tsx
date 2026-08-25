@@ -2,7 +2,13 @@
 
 import { X } from "lucide-react";
 import { useEffect, useRef } from "react";
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
+import type {
+  ButtonHTMLAttributes,
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from "react";
 
 export function Card({ title, actions, children }: { title?: string; actions?: ReactNode; children: ReactNode }) {
   return (
@@ -61,6 +67,53 @@ export function TextArea({ label, ...props }: TextareaHTMLAttributes<HTMLTextAre
         {...props}
       />
     </label>
+  );
+}
+
+export function Select({
+  label,
+  children,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement> & { label?: string; children: ReactNode }) {
+  return (
+    <label className="block text-sm">
+      {label && <span className="mb-1.5 block text-[13px] font-medium text-ink">{label}</span>}
+      <select
+        className="h-10 w-full rounded-lg border border-outline bg-white px-3 text-sm text-ink shadow-sm outline-none transition-all hover:border-slate-300 focus:border-primary-500 focus:shadow-glow"
+        {...props}
+      >
+        {children}
+      </select>
+    </label>
+  );
+}
+
+/** iOS-style segmented control: slate track, white raised active segment. */
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: readonly T[];
+  value: T;
+  onChange: (next: T) => void;
+}) {
+  return (
+    <div className="flex rounded-lg bg-slate-100 p-0.5">
+      {options.map((option) => (
+        <button
+          key={option}
+          onClick={() => onChange(option)}
+          className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${
+            value === option
+              ? "bg-white text-ink shadow-sm"
+              : "text-ink-soft hover:text-ink"
+          }`}
+        >
+          {option}
+        </button>
+      ))}
+    </div>
   );
 }
 

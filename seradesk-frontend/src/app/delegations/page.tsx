@@ -16,6 +16,8 @@ import {
   EmptyState,
   ErrorNote,
   Input,
+  PageTitle,
+  Select,
   StatusBadge,
   formatDate,
 } from "@/components/ui";
@@ -106,7 +108,12 @@ export default function DelegationsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-[22px] font-normal text-ink">Delegations</h1>
+      <div>
+        <PageTitle>Delegations</PageTitle>
+        <p className="mt-1 text-sm text-ink-soft">
+          Hand your position to a colleague for a bounded period.
+        </p>
+      </div>
       <ErrorNote message={error} />
       {notice && (
         <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
@@ -119,23 +126,20 @@ export default function DelegationsPage() {
           <EmptyState message="You need an active position assignment to delegate." />
         ) : (
           <div className="grid gap-2 sm:grid-cols-4">
-            <label className="block text-sm">
-              <span className="mb-1 block font-medium text-slate-600">Delegate to</span>
-              <select
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                value={delegateEmployeeId}
-                onChange={(e) => setDelegateEmployeeId(e.target.value)}
-              >
-                <option value="">Choose an employee…</option>
-                {employees
-                  .filter((employee) => employee.id !== session?.employeeId && employee.active)
-                  .map((employee) => (
-                    <option key={employee.id} value={employee.id}>
-                      {employee.displayName}
-                    </option>
-                  ))}
-              </select>
-            </label>
+            <Select
+              label="Delegate to"
+              value={delegateEmployeeId}
+              onChange={(e) => setDelegateEmployeeId(e.target.value)}
+            >
+              <option value="">Choose an employee…</option>
+              {employees
+                .filter((employee) => employee.id !== session?.employeeId && employee.active)
+                .map((employee) => (
+                  <option key={employee.id} value={employee.id}>
+                    {employee.displayName}
+                  </option>
+                ))}
+            </Select>
             <Input
               label="From"
               type="datetime-local"

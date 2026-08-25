@@ -82,21 +82,22 @@ export default function LettersPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageTitle>My letters</PageTitle>
+        <div>
+          <PageTitle>My letters</PageTitle>
+          <p className="mt-1 text-sm text-ink-soft">Everything you have drafted or dispatched.</p>
+        </div>
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
-              className="h-9 w-56 rounded-full border border-outline bg-white pl-9 pr-4 text-sm outline-none focus:border-primary-600"
+              className="h-9 w-60 rounded-lg border border-outline bg-white pl-9 pr-3 text-sm shadow-sm outline-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus:border-primary-500 focus:shadow-glow"
               placeholder="Search subject or reference…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
           <Button onClick={() => setCreating(true)}>
-            <span className="flex items-center gap-1.5">
-              <Plus size={15} /> New letter
-            </span>
+            <Plus size={15} /> New letter
           </Button>
         </div>
       </div>
@@ -106,15 +107,19 @@ export default function LettersPage() {
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
               filter === f
-                ? "bg-primary-100 text-primary-900"
-                : "border border-outline bg-white text-ink-soft hover:bg-black/[.04]"
+                ? "bg-ink text-white shadow-sm"
+                : "border border-outline bg-white text-ink-soft hover:border-slate-300 hover:text-ink"
             }`}
           >
             {f === "ALL" ? "All" : f.replaceAll("_", " ")}
             {letters && f !== "ALL" && (
-              <span className="ml-1.5 text-[10px] opacity-60">
+              <span
+                className={`ml-1.5 rounded px-1 text-[10px] ${
+                  filter === f ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"
+                }`}
+              >
                 {letters.filter((l) => l.status === f).length}
               </span>
             )}
@@ -138,38 +143,38 @@ export default function LettersPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-400">
-                  <th className="pb-2 pr-4">Subject</th>
-                  <th className="pb-2 pr-4">Type</th>
-                  <th className="pb-2 pr-4">Reference</th>
-                  <th className="pb-2 pr-4">Status</th>
-                  <th className="pb-2">Created</th>
+                <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <th className="pb-2.5 pr-4">Subject</th>
+                  <th className="pb-2.5 pr-4">Type</th>
+                  <th className="pb-2.5 pr-4">Reference</th>
+                  <th className="pb-2.5 pr-4">Status</th>
+                  <th className="pb-2.5">Created</th>
                 </tr>
               </thead>
               <tbody>
                 {visible.map((letter) => (
-                  <tr key={letter.id} className="border-b border-slate-50 hover:bg-slate-50">
-                    <td className="py-2.5 pr-4">
+                  <tr key={letter.id} className="border-b border-slate-50 transition-colors hover:bg-slate-50/70">
+                    <td className="py-3 pr-4">
                       <Link
                         href={`/letters/${letter.id}`}
-                        className="font-medium text-primary-700 hover:underline"
+                        className="font-medium text-ink hover:text-primary-700 hover:underline"
                       >
                         {letter.subject || "(no subject)"}
                       </Link>
                       {letter.urgent && (
-                        <span className="ml-2 rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-gred">
+                        <span className="ml-2 rounded-md bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600">
                           URGENT
                         </span>
                       )}
                     </td>
-                    <td className="py-2.5 pr-4 text-ink-soft">{letter.letterType}</td>
-                    <td className="py-2.5 pr-4 font-mono text-xs text-ink-soft">
+                    <td className="py-3 pr-4 text-ink-soft">{letter.letterType}</td>
+                    <td className="py-3 pr-4 font-mono text-xs text-ink-soft">
                       {letter.referenceNumber ?? "—"}
                     </td>
-                    <td className="py-2.5 pr-4">
+                    <td className="py-3 pr-4">
                       <StatusBadge status={letter.status} />
                     </td>
-                    <td className="py-2.5 text-ink-soft">
+                    <td className="py-3 text-ink-soft">
                       <TimeAgo iso={letter.createdAt} />
                     </td>
                   </tr>

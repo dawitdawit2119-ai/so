@@ -75,10 +75,10 @@ export function PositionPicker({
   };
 
   return (
-    <div className="space-y-2 rounded-xl border border-outline p-3">
+    <div className="space-y-2 rounded-xl border border-outline bg-white p-3 shadow-sm">
       <div className="grid grid-cols-2 gap-2">
         <select
-          className="h-9 rounded-lg border border-outline px-2 text-sm"
+          className="h-9 rounded-lg border border-outline bg-white px-2 text-sm text-ink outline-none transition-all hover:border-slate-300 focus:border-primary-500 focus:shadow-glow"
           value={organizationId}
           onChange={(e) => setOrganizationId(e.target.value)}
         >
@@ -89,7 +89,7 @@ export function PositionPicker({
           ))}
         </select>
         <select
-          className="h-9 rounded-lg border border-outline px-2 text-sm"
+          className="h-9 rounded-lg border border-outline bg-white px-2 text-sm text-ink outline-none transition-all hover:border-slate-300 focus:border-primary-500 focus:shadow-glow"
           value={departmentId}
           onChange={(e) => setDepartmentId(e.target.value)}
         >
@@ -111,14 +111,14 @@ export function PositionPicker({
               key={position.id}
               type="button"
               onClick={() => toggle(position)}
-              className={`flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-sm ${
+              className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
                 isSelected
-                  ? "bg-primary-100 font-medium text-primary-900"
-                  : "text-ink-soft hover:bg-black/[.04]"
+                  ? "bg-primary-50 font-medium text-primary-800"
+                  : "text-ink-soft hover:bg-slate-50 hover:text-ink"
               }`}
             >
               {position.title}
-              {isSelected && <span className="text-xs">✓</span>}
+              {isSelected && <span className="text-xs text-primary-600">✓</span>}
             </button>
           );
         })}
