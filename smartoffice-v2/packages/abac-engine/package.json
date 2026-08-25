@@ -1,5 +1,5 @@
 {
-  "name": "@smartoffice/abac-engine",
+  "name": "@seradesk/abac-engine",
   "version": "2.0.0",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

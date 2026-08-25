@@ -1,4 +1,4 @@
-# SmartOffice v2 — Architecture
+# SeraDesk — Architecture
 
 A **modular monolith** (Spring Boot 3 / Java 21 / Spring Modulith): one deployable, many
 strictly-bounded contexts. Loose coupling is not a convention here — it is **machine-enforced**
@@ -12,17 +12,17 @@ change rippled everywhere. Here:
 1. **Each context owns its own Postgres schema** (`iam`, `record`, …). Cross-context SQL joins
    are forbidden — other contexts' ids are opaque strings.
 2. **Cross-context calls go only through published APIs** — the interfaces in a context's *root
-   package* (e.g. `com.smartoffice.iam.IamHierarchyApi`). Touching another context's internals
+   package* (e.g. `com.seradesk.iam.IamHierarchyApi`). Touching another context's internals
    fails `mvn test`.
 3. **Cross-context notifications go through the transactional outbox** — events staged in
    `outbox.events` inside the same DB transaction as the state change, relayed to the
-   `smartoffice.events` RabbitMQ topic exchange by `OutboxRelay` (at-least-once, ordered per
+   `seradesk.events` RabbitMQ topic exchange by `OutboxRelay` (at-least-once, ordered per
    claim batch, retry-tracked).
 
 ## Layering inside every context
 
 ```
-com.smartoffice.<context>/
+com.seradesk.<context>/
 ├── <PublishedApi>.java      ← the ONLY types other contexts may import
 ├── domain/                  ← pure business logic. No Spring, no JPA, no Jackson (enforced)
 ├── application/
@@ -126,14 +126,14 @@ dispatch.
   points at) and returns reference number/status/dispatch date plus a real scannable QR PNG
   (ZXing) — never letter content.
 - **Notifications**: the Notification context consumes the platform event stream from RabbitMQ
-  (`record.#`, `iam.#` bound to `smartoffice.events`), persists per-position notifications, and
+  (`record.#`, `iam.#` bound to `seradesk.events`), persists per-position notifications, and
   pushes them over STOMP to `/topic/tenant/{tenantId}`. Contexts stay decoupled — Record never
   calls Notification; it publishes facts.
 
 ## Escalation SLA worker
 
 `EscalationService` scans active approval flows on a schedule
-(`smartoffice.escalation.scan-interval-ms`, default 5 min). Thresholds are **dynamic department
+(`seradesk.escalation.scan-interval-ms`, default 5 min). Thresholds are **dynamic department
 attributes** (`escalationHours`, `urgentEscalationHours`, `reviewEscalationHours`,
 `urgentReviewEscalationHours`) — configurable per tenant with no migration; absent or 0
 disables. Waiting time counts **business hours only** (09:00–17:00 Mon–Fri, Addis Ababa), the
@@ -151,7 +151,7 @@ mvn test                                       # domain tests + ArchUnit + Modul
 
 ## Adding a new bounded context — the recipe
 
-1. Create `com.smartoffice.<context>` with `domain/`, `application/port/`, `adapter/`.
+1. Create `com.seradesk.<context>` with `domain/`, `application/port/`, `adapter/`.
 2. Give it its own Postgres schema in a new Flyway migration. No FKs into other schemas.
 3. If others need data from it, publish an interface + view records in the context root package.
 4. Notify the outside world by staging events via `TransactionalOutboxPublisher`.

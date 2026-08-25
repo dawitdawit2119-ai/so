@@ -10,7 +10,7 @@ async function bootstrap() {
   await app.listen(port);
   
   console.log(`=======================================================`);
-  console.log(`🚀 SmartOffice Hyper-Dynamic Kernel v2.0 is running!`);
+  console.log(`🚀 SeraDesk Hyper-Dynamic Kernel v2.0 is running!`);
   console.log(`📡 Listening on http://localhost:${port}`);
   console.log(`=======================================================`);
 }

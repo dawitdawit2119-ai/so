@@ -1,5 +1,5 @@
 {
-  "name": "@smartoffice/platform-kernel",
+  "name": "@seradesk/platform-kernel",
   "version": "2.0.0",
   "main": "dist/main.js",
   "scripts": {
@@ -11,10 +11,10 @@
     "@nestjs/common": "^10.3.0",
     "@nestjs/core": "^10.3.0",
     "@nestjs/platform-express": "^10.3.0",
-    "@smartoffice/schema-registry": "workspace:*",
-    "@smartoffice/plugin-system": "workspace:*",
-    "@smartoffice/event-outbox": "workspace:*",
-    "@smartoffice/abac-engine": "workspace:*",
+    "@seradesk/schema-registry": "workspace:*",
+    "@seradesk/plugin-system": "workspace:*",
+    "@seradesk/event-outbox": "workspace:*",
+    "@seradesk/abac-engine": "workspace:*",
     "reflect-metadata": "^0.2.1",
     "rxjs": "^7.8.1",
     "zod": "^3.22.4"

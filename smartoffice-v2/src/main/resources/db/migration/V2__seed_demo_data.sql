@@ -9,5 +9,5 @@ ON CONFLICT DO NOTHING;
 
 -- Seed Initial Outbox Event for Diagnostics Demo
 INSERT INTO outbox.events (id, event_name, aggregate_id, tenant_id, payload, status) VALUES
-('evt-seed-1', 'SystemInitializedEvent', 'sys-1', 'tenant-default', '{"message": "SmartOffice v2 Platform Kernel Initialized"}', 'PUBLISHED')
+('evt-seed-1', 'SystemInitializedEvent', 'sys-1', 'tenant-default', '{"message": "SeraDesk v2 Platform Kernel Initialized"}', 'PUBLISHED')
 ON CONFLICT DO NOTHING;

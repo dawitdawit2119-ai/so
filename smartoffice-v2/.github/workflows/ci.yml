@@ -1,4 +1,4 @@
-name: SmartOffice Enterprise CI/CD Pipeline
+name: SeraDesk Enterprise CI/CD Pipeline
 
 on:
   push:
@@ -17,7 +17,7 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgrespassword
-          POSTGRES_DB: smartoffice_v2
+          POSTGRES_DB: seradesk
         ports:
           - 5433:5432
         options: >-
@@ -49,4 +49,4 @@ jobs:
         run: mvn test --file pom.xml
 
       - name: Build Docker Image
-        run: docker build -t smartoffice-platform-kernel:latest .
+        run: docker build -t seradesk-platform-kernel:latest .

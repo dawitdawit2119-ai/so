@@ -1,12 +1,12 @@
 spring:
   application:
-    name: smartoffice-platform-kernel
+    name: seradesk-platform-kernel
   threads:
     virtual:
       enabled: true
 
   datasource:
-    url: jdbc:postgresql://localhost:5434/smartoffice_v2
+    url: jdbc:postgresql://localhost:5434/seradesk
     username: postgres
     password: postgrespassword
     driver-class-name: org.postgresql.Driver
@@ -48,5 +48,5 @@ springdoc:
 logging:
   level:
     root: INFO
-    com.smartoffice: DEBUG
+    com.seradesk: DEBUG
     org.springframework.web: INFO

@@ -1,1 +1,1 @@
-# SmartOffice Enterprise Platform Suite
+# SeraDesk Enterprise Platform Suite

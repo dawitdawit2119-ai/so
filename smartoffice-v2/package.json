@@ -1,8 +1,8 @@
 {
-  "name": "smartoffice-v2",
+  "name": "seradesk-v2",
   "version": "2.0.0",
   "private": true,
-  "description": "SmartOffice Hyper-Dynamic, Resilient Enterprise Platform Kernel",
+  "description": "SeraDesk Hyper-Dynamic, Resilient Enterprise Platform Kernel",
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",

@@ -1,9 +1,9 @@
-# SmartOffice Platform Kernel Makefile
+# SeraDesk Platform Kernel Makefile
 
 .PHONY: help dev build test docker-up docker-down clean
 
 help:
-	@echo "SmartOffice Platform Kernel Developer Commands:"
+	@echo "SeraDesk Platform Kernel Developer Commands:"
 	@echo "  make dev         - Run Spring Boot app locally"
 	@echo "  make build       - Build JAR artifact via Maven"
 	@echo "  make test        - Run unit and modulith verification tests"

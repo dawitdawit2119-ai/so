@@ -1,8 +1,8 @@
 import { Controller, Post, Body, Headers, HttpException, HttpStatus } from '@nestjs/common';
-import { SchemaRegistry } from '@smartoffice/schema-registry';
-import { PluginRegistry } from '@smartoffice/plugin-system';
-import { TransactionalOutboxPublisher } from '@smartoffice/event-outbox';
-import { ABACEvaluator, SubjectContext, ResourceContext } from '@smartoffice/abac-engine';
+import { SchemaRegistry } from '@seradesk/schema-registry';
+import { PluginRegistry } from '@seradesk/plugin-system';
+import { TransactionalOutboxPublisher } from '@seradesk/event-outbox';
+import { ABACEvaluator, SubjectContext, ResourceContext } from '@seradesk/abac-engine';
 
 export interface SubmitRecordDto {
   title: string;

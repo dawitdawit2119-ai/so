@@ -1,4 +1,4 @@
--- Initialize PostgreSQL Schemas for SmartOffice v2 Platform Kernel
+-- Initialize PostgreSQL Schemas for SeraDesk v2 Platform Kernel
 
 CREATE SCHEMA IF NOT EXISTS iam;
 CREATE SCHEMA IF NOT EXISTS booking;

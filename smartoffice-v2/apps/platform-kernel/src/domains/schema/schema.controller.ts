@@ -1,5 +1,5 @@
 import { Controller, Post, Body, Headers } from '@nestjs/common';
-import { SchemaRegistry, DynamicEntitySchema } from '@smartoffice/schema-registry';
+import { SchemaRegistry, DynamicEntitySchema } from '@seradesk/schema-registry';
 
 @Controller('api/v2/schemas')
 export class SchemaController {

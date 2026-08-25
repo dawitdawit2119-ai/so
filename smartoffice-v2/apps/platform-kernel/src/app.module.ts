@@ -1,7 +1,7 @@
 import { Module, OnModuleInit } from '@nestjs/common';
 import { RecordModule } from './domains/record/record.module';
 import { SchemaModule } from './domains/schema/schema.module';
-import { PluginRegistry } from '@smartoffice/plugin-system';
+import { PluginRegistry } from '@seradesk/plugin-system';
 
 @Module({
   imports: [RecordModule, SchemaModule],
