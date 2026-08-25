@@ -38,4 +38,9 @@ class ApprovalFlowRepositoryAdapter implements ApprovalFlowRepositoryPort {
                         tenantId, positionId).stream()
                 .map(ApprovalFlowEntity::toDomain).toList();
     }
+
+    @Override
+    public List<ApprovalFlow> findAllActive() {
+        return repository.findByActiveTrue().stream().map(ApprovalFlowEntity::toDomain).toList();
+    }
 }

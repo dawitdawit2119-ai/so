@@ -48,18 +48,20 @@ public class ApprovalWorkflowService {
     private final ReferenceNumberPort referenceNumbers;
     private final IamHierarchyApi iam;
     private final LetterService letterService;
+    private final DeliveryService deliveryService;
     private final TransactionalOutboxPublisher outbox;
 
     public ApprovalWorkflowService(OfficialLetterRepositoryPort letters, ApprovalFlowRepositoryPort flows,
                                    ApprovalActionRepositoryPort actions, ReferenceNumberPort referenceNumbers,
                                    IamHierarchyApi iam, LetterService letterService,
-                                   TransactionalOutboxPublisher outbox) {
+                                   DeliveryService deliveryService, TransactionalOutboxPublisher outbox) {
         this.letters = letters;
         this.flows = flows;
         this.actions = actions;
         this.referenceNumbers = referenceNumbers;
         this.iam = iam;
         this.letterService = letterService;
+        this.deliveryService = deliveryService;
         this.outbox = outbox;
     }
 
@@ -121,7 +123,8 @@ public class ApprovalWorkflowService {
     }
 
     @Transactional
-    public OfficialLetter dispatch(String letterId) {
+    public OfficialLetter dispatch(String letterId, List<String> recipientPositionIds,
+                                   List<String> ccPositionIds) {
         RequestContext context = RequestContextHolder.required();
         letterService.requireActor(context);
         OfficialLetter letter = letterService.get(letterId);
@@ -144,6 +147,8 @@ public class ApprovalWorkflowService {
                 context.employeePositionId(), null, ApprovalAction.DISPATCH, referenceNumber));
         outbox.stage(RecordEvents.LetterDispatched.NAME, "OfficialLetter", letterId,
                 new RecordEvents.LetterDispatched(letterId, referenceNumber));
+        deliveryService.deliverDispatched(saved, context.employeePositionId(),
+                recipientPositionIds, ccPositionIds);
         return saved;
     }
 

@@ -25,4 +25,10 @@ class ApprovalActionRepositoryAdapter implements ApprovalActionRepositoryPort {
         return repository.findByTenantIdAndLetterIdOrderByCreatedAt(tenantId, letterId).stream()
                 .map(ApprovalActionEntity::toDomain).toList();
     }
+
+    @Override
+    public java.util.Optional<ApprovalAction> findLatestByLetter(String tenantId, String letterId) {
+        return repository.findTopByTenantIdAndLetterIdOrderByCreatedAtDesc(tenantId, letterId)
+                .map(ApprovalActionEntity::toDomain);
+    }
 }

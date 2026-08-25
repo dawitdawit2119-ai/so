@@ -89,6 +89,7 @@ public class IamHierarchyService implements IamHierarchyApi {
 
     private static DepartmentView toView(Department department) {
         return new DepartmentView(department.id(), department.name(), department.organizationId(),
-                department.parentDepartmentId(), department.referenceNumberPrefix());
+                department.parentDepartmentId(), department.referenceNumberPrefix(),
+                department.attributes());
     }
 }

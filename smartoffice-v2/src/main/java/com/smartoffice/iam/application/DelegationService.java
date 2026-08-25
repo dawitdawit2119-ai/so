@@ -3,6 +3,7 @@ package com.smartoffice.iam.application;
 import com.smartoffice.iam.application.port.EmployeeRepositoryPort;
 import com.smartoffice.iam.application.port.PositionAssignmentRepositoryPort;
 import com.smartoffice.iam.application.port.PositionDelegationRepositoryPort;
+import com.smartoffice.iam.application.port.SessionRepositoryPort;
 import com.smartoffice.iam.domain.DelegationPolicy;
 import com.smartoffice.iam.domain.PositionAssignment;
 import com.smartoffice.iam.domain.PositionDelegation;
@@ -31,15 +32,18 @@ public class DelegationService {
     private final PositionAssignmentRepositoryPort assignments;
     private final PositionDelegationRepositoryPort delegations;
     private final EmployeeRepositoryPort employees;
+    private final SessionRepositoryPort sessions;
     private final TransactionalOutboxPublisher outbox;
 
     public DelegationService(PositionAssignmentRepositoryPort assignments,
                              PositionDelegationRepositoryPort delegations,
                              EmployeeRepositoryPort employees,
+                             SessionRepositoryPort sessions,
                              TransactionalOutboxPublisher outbox) {
         this.assignments = assignments;
         this.delegations = delegations;
         this.employees = employees;
+        this.sessions = sessions;
         this.outbox = outbox;
     }
 
@@ -97,9 +101,22 @@ public class DelegationService {
 
     @Transactional
     public PositionDelegation accept(String delegationId) {
+        String tenantId = RequestContextHolder.required().tenantId();
         PositionDelegation delegation = loadForDelegate(delegationId);
         delegation.accept();
         PositionDelegation saved = delegations.save(delegation);
+
+        // Legacy rule: acceptance changes both parties' effective privileges,
+        // so every session of the delegator and the delegate is revoked and
+        // both must sign in again with their new position context.
+        String delegatorEmployeeId = assignments.findById(tenantId, delegation.delegatorAssignmentId())
+                .map(PositionAssignment::employeeId)
+                .orElse(null);
+        sessions.revokeAllForEmployees(tenantId,
+                delegatorEmployeeId == null
+                        ? java.util.List.of(delegation.delegateEmployeeId())
+                        : java.util.List.of(delegatorEmployeeId, delegation.delegateEmployeeId()));
+
         outbox.stage(IamEvents.DelegationAccepted.NAME, "PositionDelegation", delegationId,
                 new IamEvents.DelegationAccepted(delegationId, delegation.positionId(),
                         delegation.delegateEmployeeId()));

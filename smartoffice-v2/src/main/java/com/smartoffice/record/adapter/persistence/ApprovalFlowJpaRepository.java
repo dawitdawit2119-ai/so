@@ -13,4 +13,6 @@ public interface ApprovalFlowJpaRepository extends JpaRepository<ApprovalFlowEnt
 
     List<ApprovalFlowEntity> findByTenantIdAndCurrentApproverPositionIdAndActiveTrueOrderByCreatedAt(
             String tenantId, String positionId);
+
+    List<ApprovalFlowEntity> findByActiveTrue();
 }

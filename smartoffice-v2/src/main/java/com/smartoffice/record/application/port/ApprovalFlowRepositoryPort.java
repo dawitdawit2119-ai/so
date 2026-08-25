@@ -15,4 +15,7 @@ public interface ApprovalFlowRepositoryPort {
 
     /** The approval queue of a position: active flows currently waiting on it. */
     List<ApprovalFlow> findActiveByApproverPosition(String tenantId, String positionId);
+
+    /** All active flows across tenants — the escalation worker's scan set. */
+    List<ApprovalFlow> findAllActive();
 }

@@ -81,6 +81,41 @@ letter types/statuses as data without recompiling.
   with a stable snake_case `code` the frontend keys translations on. Unexpected exceptions are
   logged with the correlation id and never leak internals.
 
+## Authentication & sessions
+
+Every business endpoint requires `Authorization: Bearer <token>`. Only three things are public:
+`POST /api/v2/iam/auth/bootstrap` (one-time: creates the tenant's first admin employee +
+account, refuses once any account exists), `POST /api/v2/iam/auth/login`, and docs/health.
+
+- Sessions are **DB-backed and revocable** (`iam.sessions`, SHA-256 token hashes only); expiry
+  is materialized lazily; logout and revoke are immediate.
+- The `x-current-position-id` actor header is **verified against the session's employee** —
+  a forged header fails authentication.
+- Accepting a delegation **revokes every session of both parties** (privilege change ⇒ fresh
+  login), and while a delegation is active the original holder is **locked out** of that
+  position; the delegate acts by sending the delegation id as the actor header.
+- Login is refused for disabled accounts, deactivated employees, and members of debarred
+  organizations.
+
+## Deliveries (the receiving side)
+
+Dispatch fans a letter out to recipient positions (`recipientPositionIds` = ACTION channel,
+`ccPositionIds` = CC). Each recipient position gets a `LetterDelivery` in its inbox
+(`GET /api/v2/deliveries/my-inbox?channel=`); recipients mark seen, ACCEPT/REJECT (rejection
+requires a remark), or **reassign to a direct report only** — correspondence flows down the
+reporting line, forming a delivery tree.
+
+## Escalation SLA worker
+
+`EscalationService` scans active approval flows on a schedule
+(`smartoffice.escalation.scan-interval-ms`, default 5 min). Thresholds are **dynamic department
+attributes** (`escalationHours`, `urgentEscalationHours`, `reviewEscalationHours`,
+`urgentReviewEscalationHours`) — configurable per tenant with no migration; absent or 0
+disables. Waiting time counts **business hours only** (09:00–17:00 Mon–Fri, Addis Ababa), the
+clock resets on every approver action, and a breach moves the letter one step up the reporting
+line with an `ESCALATE` audit action and an outbox event. Each flow is processed in its own
+transaction so one bad record can't abort the sweep.
+
 ## Running it
 
 ```bash

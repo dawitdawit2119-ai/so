@@ -39,6 +39,9 @@ public class LetterController {
     public record UpdateContentRequest(String subject, String body) {
     }
 
+    public record DispatchRequest(List<String> recipientPositionIds, List<String> ccPositionIds) {
+    }
+
     public record LetterResponse(String id, String departmentId, String authorActorId, String letterType,
                                  String subject, String body, String referenceNumber, String status,
                                  boolean urgent, boolean confidential, boolean locked,
@@ -113,8 +116,11 @@ public class LetterController {
     }
 
     @PatchMapping("/{id}/dispatch")
-    public LetterResponse dispatch(@PathVariable String id) {
-        return LetterResponse.from(workflowService.dispatch(id));
+    public LetterResponse dispatch(@PathVariable String id,
+                                   @RequestBody(required = false) DispatchRequest request) {
+        return LetterResponse.from(workflowService.dispatch(id,
+                request == null ? List.of() : request.recipientPositionIds(),
+                request == null ? List.of() : request.ccPositionIds()));
     }
 
     @GetMapping("/{id}/history")

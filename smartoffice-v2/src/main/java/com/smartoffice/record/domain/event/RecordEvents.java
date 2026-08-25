@@ -33,4 +33,23 @@ public final class RecordEvents {
     public record LetterDispatched(String letterId, String referenceNumber) {
         public static final String NAME = "record.letter.dispatched";
     }
+
+    public record LetterDelivered(String deliveryId, String letterId, String recipientPositionId,
+                                  String channel) {
+        public static final String NAME = "record.letter.delivered";
+    }
+
+    public record DeliveryResponded(String deliveryId, String letterId, String status, String remark) {
+        public static final String NAME = "record.delivery.responded";
+    }
+
+    public record DeliveryReassigned(String parentDeliveryId, String childDeliveryId, String letterId,
+                                     String toPositionId) {
+        public static final String NAME = "record.delivery.reassigned";
+    }
+
+    public record LetterEscalated(String letterId, String flowId, String fromPositionId,
+                                  String toPositionId, long waitedBusinessHours) {
+        public static final String NAME = "record.letter.escalated";
+    }
 }

@@ -27,6 +27,7 @@ public record ApprovalAction(
     public static final String RETURN_FOR_ADJUSTMENT = "RETURN_FOR_ADJUSTMENT";
     public static final String REJECT = "REJECT";
     public static final String DISPATCH = "DISPATCH";
+    public static final String ESCALATE = "ESCALATE";
 
     public static ApprovalAction of(String tenantId, String letterId, String flowId, String actorId,
                                     String positionId, String action, String remark) {
