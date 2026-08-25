@@ -1,0 +1,90 @@
+/**
+ * DMS theme tokens — Google Drive dark palette + Google Blue accent.
+ * Scoped to `.dms-theme` so tenant branding outside DMS is unaffected.
+ */
+
+.dms-theme,
+.dms-theme-portal {
+  --dms-bg: #faf9f8;
+  --dms-sidebar: #ffffff;
+  --dms-surface: #ffffff;
+  --dms-surface-secondary: #f3f2f1;
+  --dms-hover: #f3f2f1;
+  --dms-selected: #e8f0fe;
+  --dms-border: #edebe9;
+  --dms-text: #201f1e;
+  --dms-text-strong: #323130;
+  --dms-text-secondary: #605e5c;
+  --dms-text-disabled: #a19f9d;
+  --dms-accent: #8ab4f8;
+  --dms-accent-hover: #669df6;
+  --dms-accent-subtle: #e8f0fe;
+  --dms-accent-border: #c2d7f9;
+  --dms-accent-foreground: #174ea6;
+  --dms-ring: #8ab4f8;
+  --dms-input-bg: #ffffff;
+}
+
+:root {
+  --dms-bg: #faf9f8;
+  --dms-sidebar: #ffffff;
+  --dms-surface: #ffffff;
+  --dms-surface-secondary: #f3f2f1;
+  --dms-hover: #f3f2f1;
+  --dms-selected: #e8f0fe;
+  --dms-border: #edebe9;
+  --dms-text: #201f1e;
+  --dms-text-strong: #323130;
+  --dms-text-secondary: #605e5c;
+  --dms-text-disabled: #a19f9d;
+  --dms-accent: #8ab4f8;
+  --dms-accent-hover: #669df6;
+  --dms-accent-subtle: #e8f0fe;
+  --dms-accent-border: #c2d7f9;
+  --dms-accent-foreground: #174ea6;
+  --dms-ring: #8ab4f8;
+  --dms-input-bg: #ffffff;
+}
+
+.dark .dms-theme,
+.dark .dms-theme-portal {
+  --dms-bg: #202124;
+  --dms-sidebar: #292a2d;
+  --dms-surface: #2d2e30;
+  --dms-surface-secondary: #2d2e30;
+  --dms-hover: #3c4043;
+  --dms-selected: #3b4452;
+  --dms-border: #3c4043;
+  --dms-text: #e8eaed;
+  --dms-text-strong: #e8eaed;
+  --dms-text-secondary: #bdc1c6;
+  --dms-text-disabled: #9aa0a6;
+  --dms-accent: #8ab4f8;
+  --dms-accent-hover: #aecbfa;
+  --dms-accent-subtle: #3b4452;
+  --dms-accent-border: #3c4043;
+  --dms-accent-foreground: #202124;
+  --dms-ring: #8ab4f8;
+  --dms-input-bg: #2d2e30;
+}
+
+.dark {
+  --dms-bg: #202124;
+  --dms-sidebar: #292a2d;
+  --dms-surface: #2d2e30;
+  --dms-surface-secondary: #2d2e30;
+  --dms-hover: #3c4043;
+  --dms-selected: #3b4452;
+  --dms-border: #3c4043;
+  --dms-text: #e8eaed;
+  --dms-text-strong: #e8eaed;
+  --dms-text-secondary: #bdc1c6;
+  --dms-text-disabled: #9aa0a6;
+  --dms-accent: #8ab4f8;
+  --dms-accent-hover: #aecbfa;
+  --dms-accent-subtle: #3b4452;
+  --dms-accent-border: #3c4043;
+  --dms-accent-foreground: #202124;
+  --dms-ring: #8ab4f8;
+  --dms-input-bg: #2d2e30;
+}

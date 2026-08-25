@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: postgrespassword
       POSTGRES_DB: seradesk
     ports:
-      - "5439:5432"
+      - "5442:5432"
     volumes:
       - postgres_master_data:/var/lib/postgresql/data
     healthcheck:
@@ -22,14 +22,14 @@ services:
     image: redis:7-alpine
     container_name: seradesk_redis
     ports:
-      - "6389:6379"
+      - "6395:6379"
 
   rabbitmq:
     image: rabbitmq:3-management-alpine
     container_name: seradesk_rabbitmq
     ports:
-      - "5679:5672"
-      - "15679:15672"
+      - "5685:5672"
+      - "15685:15672"
 
   minio:
     image: minio/minio
@@ -39,8 +39,8 @@ services:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadminpassword
     ports:
-      - "9099:9000"
-      - "9098:9001"
+      - "9095:9000"
+      - "9094:9001"
     volumes:
       - minio_master_data:/data
 
@@ -50,7 +50,7 @@ services:
       dockerfile: Dockerfile
     container_name: seradesk_backend
     ports:
-      - "8085:8080"
+      - "8086:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/seradesk
       SPRING_DATASOURCE_USERNAME: postgres
@@ -62,9 +62,9 @@ services:
       # Server-side storage ops go through the docker network; presigned URLs
       # are signed against the host-mapped port so browsers can use them.
       SERADESK_STORAGE_ENDPOINT: http://minio:9000
-      SERADESK_STORAGE_PUBLICENDPOINT: http://localhost:9099
-      SERADESK_CORS_ALLOWEDORIGINS: http://localhost:3000
-      SERADESK_PUBLICBASEURL: http://localhost:8085
+      SERADESK_STORAGE_PUBLICENDPOINT: http://localhost:9095
+      SERADESK_CORS_ALLOWEDORIGINS: http://localhost:3001
+      SERADESK_PUBLICBASEURL: http://localhost:8086
     depends_on:
       postgres:
         condition: service_healthy
@@ -81,10 +81,10 @@ services:
       dockerfile: Dockerfile
       args:
         # Baked into the client bundle: the backend URL as the BROWSER sees it.
-        NEXT_PUBLIC_API_BASE: http://localhost:8085
+        NEXT_PUBLIC_API_BASE: http://localhost:8086
     container_name: seradesk_frontend
     ports:
-      - "3000:3000"
+      - "3001:3000"
     environment:
       NODE_ENV: production
     depends_on:

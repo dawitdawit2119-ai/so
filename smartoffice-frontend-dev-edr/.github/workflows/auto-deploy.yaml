@@ -1,0 +1,43 @@
+name: Automatic Deployment
+
+on:
+  push:
+    branches:
+      - dev-edr
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  environment:
+    name: Setup Environment 🛠️
+    runs-on: self-hosted
+    outputs:
+      target: ${{ steps.setup.outputs.target }}
+    steps:
+      - name: Set Environment
+        id: setup
+        if: ${{github.ref_name == 'dev-edr'}}
+        run: |
+          echo "target=dev-edr" >> $GITHUB_OUTPUT
+
+  build:
+    name: Build and Deploy ${{needs.environment.outputs.target}} Application 🚀
+    needs: [environment]
+    runs-on: [self-hosted, dev-edr]
+
+    steps:
+      - name: Checkout 🛎️
+        uses: actions/checkout@v4
+
+      - name: ENV file
+        run: cp ~/environment/smart-frontend/${{needs.environment.outputs.target}}/.env .env
+
+      - name: Cat env file
+        run: cat .env
+
+      - name: Cat env file
+        run: cat .env
+
+      - name: Build and Deploy Application 🚀
+        run: docker compose --project-name="smart-office-${{needs.environment.outputs.target}}" up -d --build --force-recreate

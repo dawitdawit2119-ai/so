@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Submit Complaint | TRIA TRADING PLC</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container": "#eceef0",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "surface-tint": "#3c608c",
+                        "on-tertiary-fixed": "#131b2e",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "on-surface-variant": "#43474e",
+                        "on-error": "#ffffff",
+                        "inverse-surface": "#2d3133",
+                        "tertiary-fixed": "#dae2fd",
+                        "primary-fixed-dim": "#a5c9fb",
+                        "surface-variant": "#e0e3e5",
+                        "primary-fixed": "#d3e4ff",
+                        "on-primary-container": "#8cb0e1",
+                        "inverse-on-surface": "#eff1f3",
+                        "surface-container-high": "#e6e8ea",
+                        "error": "#ba1a1a",
+                        "inverse-primary": "#a5c9fb",
+                        "tertiary": "#232b3f",
+                        "secondary": "#505f76",
+                        "surface-container-highest": "#e0e3e5",
+                        "surface-bright": "#f7f9fb",
+                        "outline": "#73777f",
+                        "surface-dim": "#d8dadc",
+                        "surface-container-low": "#f2f4f6",
+                        "on-tertiary-fixed-variant": "#3f465c",
+                        "on-secondary-fixed": "#0b1c30",
+                        "primary-container": "#1b436d",
+                        "on-tertiary-container": "#a5adc6",
+                        "on-primary-fixed": "#001c38",
+                        "on-secondary": "#ffffff",
+                        "tertiary-container": "#394156",
+                        "outline-variant": "#c3c6d0",
+                        "background": "#f7f9fb",
+                        "secondary-fixed": "#d3e4fe",
+                        "on-tertiary": "#ffffff",
+                        "tertiary-fixed-dim": "#bec6e0",
+                        "secondary-container": "#d0e1fb",
+                        "on-surface": "#191c1e",
+                        "on-secondary-container": "#54647a",
+                        "primary": "#002c52",
+                        "on-background": "#191c1e",
+                        "error-container": "#ffdad6",
+                        "on-error-container": "#93000a",
+                        "surface": "#f7f9fb",
+                        "on-primary-fixed-variant": "#214873"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "sm": "8px",
+                        "container-max": "1200px",
+                        "md": "16px",
+                        "base": "4px",
+                        "lg": "24px",
+                        "gutter": "20px",
+                        "xs": "4px",
+                        "xl": "32px"
+                    },
+                    "fontFamily": {
+                        "headline-sm": ["Hanken Grotesk"],
+                        "headline-lg": ["Hanken Grotesk"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Hanken Grotesk"],
+                        "body-md": ["Inter"],
+                        "label-uppercase": ["Inter"],
+                        "button": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "label-uppercase": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "button": ["14px", {"lineHeight": "20px", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .form-container {
+            max-width: 800px;
+        }
+        .file-upload-dashed {
+            border: 2px dashed #c3c6d0;
+            transition: all 0.2s ease;
+        }
+        .file-upload-dashed:hover {
+            border-color: #1b436d;
+            background-color: #f2f4f6;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md min-h-screen pb-24">
+<!-- TopAppBar -->
+<header class="bg-surface-container-lowest border-b border-outline-variant fixed top-0 z-50 w-full">
+<div class="max-w-[1200px] mx-auto h-16 flex justify-between items-center px-md">
+<!-- Brand Section -->
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 bg-primary flex items-center justify-center rounded-lg text-on-primary overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A clean and professional circular logo for TRIA TRADING PLC, featuring a modern geometric 'T' icon set against a deep corporate blue background. The style is minimalist and high-trust, using sharp lines and a high-resolution finish to evoke institutional reliability and excellence in an enterprise environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuATaQqKC1bEpd-TCwpygr1xp-vaq9qVTEP-pP1wkc591cs_mGrS2BXJW4ibzVLJ0aM-xP-gE0VND43su6VnLbmTyP0kpU1sW54GkLJND6q6B0St28mRL2cUzjbpL2lSNVwr5PG7XiLsxSbwAXIwmThEkYxAjtTXKHyOCjCQE1njG4TwAhxQW1H1MgAJ01zy6U5AzZZ_sBrCKnJQksO1xA6uZEPt2UfAwhwu6Z6qFZMXqeGcZofivw8lNQ"/>
+</div>
+<div class="hidden sm:block">
+<h1 class="text-headline-sm font-headline-sm font-bold text-primary">TRIA TRADING PLC</h1>
+<p class="text-[10px] text-label-uppercase font-label-uppercase text-secondary -mt-1">COMMITIED TO EXCELLENCE</p>
+</div>
+</div>
+<!-- Desktop Navigation -->
+<nav class="hidden md:flex items-center gap-xl h-full">
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors h-full flex items-center border-b-2 border-transparent" href="#">Local Host</a>
+<a class="text-primary font-bold transition-colors h-full flex items-center border-b-2 border-primary" href="#">Submit Record</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors h-full flex items-center border-b-2 border-transparent" href="#">My Records</a>
+</nav>
+<!-- Profile/Actions -->
+<div class="flex items-center gap-md">
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors relative">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<div class="flex items-center gap-sm pl-md border-l border-outline-variant">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-xs">AH</div>
+<div class="hidden lg:block">
+<p class="text-xs font-bold leading-tight">Amanuel Hailu</p>
+<p class="text-[10px] text-secondary leading-tight">External Org</p>
+</div>
+<span class="material-symbols-outlined text-sm text-secondary" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+</div>
+</header>
+<main class="pt-32 px-md">
+<div class="form-container mx-auto">
+<!-- Header Title -->
+<div class="text-center mb-xl">
+<h2 class="text-headline-lg font-headline-lg text-on-surface">Complaint Form</h2>
+<p class="text-on-surface-variant mt-sm">Submit your concerns formally to ensure a timely resolution.</p>
+</div>
+<form class="space-y-lg">
+<!-- Verified Citizen Information Card -->
+<div class="bg-[#f0f9f1] border border-[#d1e7dd] rounded-xl p-lg">
+<h3 class="text-label-uppercase font-label-uppercase text-[#0f5132] mb-md flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm" data-icon="verified" style="font-variation-settings: 'FILL' 1;">verified</span>
+                        Verified Citizen Information
+                    </h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+<div class="space-y-xs">
+<label class="text-label-uppercase font-label-uppercase text-secondary">Full Name</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-secondary text-lg" data-icon="person">person</span>
+<input class="w-full bg-white border border-outline-variant rounded-lg pl-10 pr-md py-2 text-body-md focus:ring-0 cursor-default" readonly="" type="text" value="Amanuel Hailu Cherinet"/>
+</div>
+</div>
+<div class="space-y-xs">
+<label class="text-label-uppercase font-label-uppercase text-secondary">Fayda Number</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-secondary text-lg" data-icon="badge">badge</span>
+<input class="w-full bg-white border border-outline-variant rounded-lg pl-10 pr-md py-2 text-body-md focus:ring-0 cursor-default" readonly="" type="text" value="+251901020304"/>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Form Section -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg shadow-sm space-y-lg">
+<!-- Recipient Field -->
+<div class="space-y-xs">
+<label class="text-label-uppercase font-label-uppercase text-secondary">Recipient (Regional Office / Department)</label>
+<input class="w-full border border-outline-variant rounded-lg px-md py-3 text-body-md focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all outline-none" placeholder="Select or enter the recipient office" type="text"/>
+</div>
+<!-- Subject Field -->
+<div class="space-y-xs">
+<label class="text-label-uppercase font-label-uppercase text-secondary">Subject <span class="text-error font-bold">*</span></label>
+<input class="w-full border border-outline-variant rounded-lg px-md py-3 text-body-md focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all outline-none" placeholder="Subject" required="" type="text"/>
+</div>
+<!-- Description -->
+<div class="space-y-xs">
+<label class="text-label-uppercase font-label-uppercase text-secondary">Complaint Description <span class="text-error font-bold">*</span></label>
+<textarea class="w-full border border-outline-variant rounded-lg px-md py-3 text-body-md focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all outline-none resize-none" placeholder="Describe your complaint in detail..." required="" rows="6"></textarea>
+</div>
+<!-- Receiving Organization Dropdown -->
+<div class="space-y-xs">
+<label class="text-label-uppercase font-label-uppercase text-secondary">Receiving Organization</label>
+<div class="relative">
+<select class="w-full appearance-none border border-outline-variant rounded-lg px-md py-3 text-body-md focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all outline-none bg-white">
+<option disabled="" selected="" value="">Select Receiving Organization</option>
+<option value="1">Federal Trade Bureau</option>
+<option value="2">Regional Commerce Office</option>
+<option value="3">Legal Compliance Dept</option>
+</select>
+<span class="material-symbols-outlined absolute right-md top-1/2 -translate-y-1/2 pointer-events-none text-secondary" data-icon="keyboard_arrow_down">keyboard_arrow_down</span>
+</div>
+</div>
+<!-- Attachments -->
+<div class="space-y-sm">
+<label class="text-label-uppercase font-label-uppercase text-secondary">Attachments <span class="text-error font-bold">*</span></label>
+<div class="file-upload-dashed rounded-xl py-xl flex flex-col items-center justify-center gap-sm cursor-pointer bg-surface-bright">
+<div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary mb-2">
+<span class="material-symbols-outlined text-2xl" data-icon="upload">upload</span>
+</div>
+<p class="text-body-md font-medium text-on-surface">Drag And Drop Files Here, Or Click To Select Files</p>
+<p class="text-[11px] text-secondary uppercase tracking-wider">You Can Upload 30 Files (up to 200 MB)</p>
+<input class="hidden" multiple="" type="file"/>
+</div>
+</div>
+</div>
+<!-- Footer Action -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-md pt-md">
+<p class="text-xs text-secondary flex items-center gap-1">
+<span class="text-error font-bold text-sm leading-none">*</span> Required fields
+                    </p>
+<div class="flex gap-md w-full sm:w-auto">
+<button class="flex-1 sm:flex-none px-xl py-3 border border-outline-variant text-on-surface-variant font-button rounded-lg hover:bg-surface-container transition-colors" type="button">
+                            Cancel
+                        </button>
+<button class="flex-1 sm:flex-none px-xl py-3 bg-primary-container text-white font-button rounded-lg shadow-md hover:bg-primary transition-all active:scale-95 flex items-center justify-center gap-sm" type="submit">
+                            Submit Complaint
+                            <span class="material-symbols-outlined text-sm" data-icon="send">send</span>
+</button>
+</div>
+</div>
+</form>
+</div>
+</main>
+<!-- BottomNavBar for Mobile -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-xs py-sm bg-surface-container shadow-lg rounded-t-xl">
+<a class="flex flex-col items-center justify-center text-on-surface-variant" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="text-[10px] font-label-uppercase mt-1 uppercase">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 scale-90 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="edit_note">edit_note</span>
+<span class="text-[10px] font-label-uppercase mt-1 uppercase">Submit</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="text-[10px] font-label-uppercase mt-1 uppercase">Records</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="text-[10px] font-label-uppercase mt-1 uppercase">Profile</span>
+</a>
+</nav>
+<script>
+        // Simple micro-interactions
+        const fileZone = document.querySelector('.file-upload-dashed');
+        fileZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileZone.classList.add('bg-primary-fixed');
+            fileZone.style.borderColor = '#1b436d';
+        });
+        fileZone.addEventListener('dragleave', () => {
+            fileZone.classList.remove('bg-primary-fixed');
+            fileZone.style.borderColor = '#c3c6d0';
+        });
+        fileZone.addEventListener('click', () => {
+            fileZone.querySelector('input').click();
+        });
+
+        // Form submission prevention for demo
+        document.querySelector('form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin" data-icon="progress_activity">progress_activity</span> Sending...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                alert('Complaint submitted successfully! Redirecting to records...');
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+            }, 1500);
+        });
+    </script>
+</body></html>
