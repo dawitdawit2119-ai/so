@@ -310,6 +310,27 @@ export interface VerificationResponse {
   qrPngDataUri: string;
 }
 
+export interface LetterCommentResponse {
+  id: string;
+  letterId: string;
+  authorActorId: string;
+  authorPositionId: string;
+  comment: string;
+  createdAt: string;
+  createdAtEthiopian: string | null;
+  updatedAt: string;
+}
+
+export interface ActivityEntry {
+  id: string;
+  eventName: string;
+  aggregateType: string | null;
+  aggregateId: string | null;
+  userId: string | null;
+  payload: string;
+  createdAt: string;
+}
+
 export interface FieldDefinition {
   name: string;
   type: string;

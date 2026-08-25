@@ -126,7 +126,14 @@ export default function PersonProfilePage() {
             {person.displayName.charAt(0).toUpperCase()}
           </span>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-ink">{person.displayName}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-ink">
+              {person.displayName}
+              {typeof person.attributes.nameAm === "string" && person.attributes.nameAm && (
+                <span className="ml-3 text-lg font-normal text-ink-soft">
+                  {person.attributes.nameAm}
+                </span>
+              )}
+            </h1>
             <p className="mt-0.5 text-sm text-ink-soft">
               {String(person.attributes.email ?? "no email on file")} ·{" "}
               {person.active ? "active" : "deactivated"}

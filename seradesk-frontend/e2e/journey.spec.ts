@@ -224,3 +224,33 @@ test("the expanded workspace pages are functional", async ({ page }) => {
   await page.goto(`/verify?id=${letterId}`);
   await expect(page.getByText("Authentic dispatched letter")).toBeVisible();
 });
+
+test("collaborators discuss a letter and the activity feed records it", async ({ page }) => {
+  await login(page, users.director.email, users.director.label);
+
+  // Post a comment on the letter.
+  await page.goto(letterUrl);
+  await page
+    .getByPlaceholder("Write a comment for the people reviewing this letter…")
+    .fill("Please double-check the budget figures.");
+  await page.getByRole("button", { name: "Comment", exact: true }).click();
+  await expect(page.getByText("Please double-check the budget figures.")).toBeVisible();
+  await expect(
+    page.locator("li", { hasText: "Please double-check the budget figures." }).getByText(
+      users.director.label,
+    ),
+  ).toBeVisible();
+
+  // Edit the own comment.
+  await page.getByRole("button", { name: "Edit", exact: true }).last().click();
+  await page.locator("textarea").first().fill("Figures confirmed — proceeding.");
+  await page.getByRole("button", { name: "Save comment" }).click();
+  await expect(page.getByText("Figures confirmed — proceeding.")).toBeVisible();
+
+  // The workspace activity feed shows the business trail from the outbox.
+  await page.goto("/activity");
+  await expect(
+    page.getByText("Letter dispatched with a reference number").first(),
+  ).toBeVisible();
+  await expect(page.getByText("Comment added to a letter").first()).toBeVisible();
+});

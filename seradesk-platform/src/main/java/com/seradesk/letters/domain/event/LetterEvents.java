@@ -52,4 +52,8 @@ public final class LetterEvents {
                                   String toPositionId, long waitedBusinessHours) {
         public static final String NAME = "letters.escalated";
     }
+
+    public record LetterCommented(String letterId, String commentId, String authorPositionId) {
+        public static final String NAME = "letters.commented";
+    }
 }

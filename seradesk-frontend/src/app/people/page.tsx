@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronRight, Plus, Search, UserRound } from "lucide-react";
 import { api, ApiError, type EmployeeResponse } from "@/lib/api";
 import { useToast } from "@/lib/toast";
+import { PositionPicker } from "@/components/PositionPicker";
 import {
   Button,
   Card,
@@ -23,7 +24,10 @@ export default function PeoplePage() {
   const [showInactive, setShowInactive] = useState(false);
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
+  const [nameAm, setNameAm] = useState("");
   const [email, setEmail] = useState("");
+  const [positionId, setPositionId] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -48,21 +52,43 @@ export default function PeoplePage() {
       );
   }, [people, query, showInactive]);
 
-  const create = async () => {
+  // Legacy "people operation" flow rebuilt: one guided pass creates the
+  // employee, seats them on a position, and opens their login account.
+  const onboard = async () => {
     setBusy(true);
     setError(null);
     try {
-      await api.post("/api/v2/identity/employees", {
+      const attributes: Record<string, string> = {};
+      if (email) attributes.email = email;
+      if (nameAm.trim()) attributes.nameAm = nameAm.trim();
+      const employee = await api.post<EmployeeResponse>("/api/v2/identity/employees", {
         displayName: name,
-        attributes: email ? { email } : {},
+        attributes,
       });
+      if (positionId) {
+        await api.post(`/api/v2/identity/employees/${employee.id}/assignments`, { positionId });
+      }
+      if (email && password) {
+        await api.post("/api/v2/identity/auth/register", {
+          employeeId: employee.id,
+          email,
+          password,
+        });
+      }
       setCreating(false);
       setName("");
+      setNameAm("");
       setEmail("");
-      toast.success("Employee added");
+      setPositionId("");
+      setPassword("");
+      toast.success(
+        email && password
+          ? "Person onboarded — they can sign in now"
+          : "Employee added",
+      );
       reload();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Could not add the employee");
+      setError(e instanceof ApiError ? e.message : "Could not onboard the person");
     } finally {
       setBusy(false);
     }
@@ -131,6 +157,9 @@ export default function PeoplePage() {
                     )}
                   </span>
                   <span className="block truncate text-xs text-slate-400">
+                    {typeof person.attributes.nameAm === "string" && person.attributes.nameAm && (
+                      <span className="mr-2 text-ink-soft">{person.attributes.nameAm}</span>
+                    )}
                     {String(person.attributes.email ?? "no email on file")}
                   </span>
                 </span>
@@ -146,18 +175,37 @@ export default function PeoplePage() {
       </Card>
 
       {creating && (
-        <Modal title="Add person" onClose={() => setCreating(false)}>
+        <Modal title="Onboard a person" onClose={() => setCreating(false)}>
           <div className="space-y-4">
-            <Input label="Full name" value={name} onChange={(e) => setName(e.target.value)} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Input label="Full name" value={name} onChange={(e) => setName(e.target.value)} />
+              <Input
+                label="ስም (Amharic name, optional)"
+                value={nameAm}
+                onChange={(e) => setNameAm(e.target.value)}
+              />
+            </div>
+            <Input label="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <div>
+              <p className="mb-1.5 text-[13px] font-medium text-ink">Seat on a position (optional)</p>
+              <PositionPicker
+                selected={positionId ? [positionId] : []}
+                onChange={(ids) => setPositionId(ids[0] ?? "")}
+              />
+            </div>
             <Input
-              label="Email (attribute)"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              label="Initial password (optional — creates their login)"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
             />
             <ErrorNote message={error} />
-            <Button className="w-full" onClick={create} disabled={busy || !name.trim()}>
-              {busy ? "Saving…" : "Add person"}
+            <Button className="w-full" onClick={onboard} disabled={busy || !name.trim()}>
+              {busy ? "Onboarding…" : "Onboard person"}
             </Button>
+            <p className="text-center text-xs text-slate-400">
+              Creates the employee, seats them, and opens their account in one pass.
+            </p>
           </div>
         </Modal>
       )}

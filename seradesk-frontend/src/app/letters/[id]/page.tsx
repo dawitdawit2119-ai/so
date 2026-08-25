@@ -37,6 +37,7 @@ import {
   type ActionResponse,
   type AttachmentResponse,
   type DeliveryResponse,
+  type LetterCommentResponse,
   type LetterResponse,
 } from "@/lib/api";
 import {
@@ -58,6 +59,11 @@ export default function LetterDetailPage() {
   const [attachments, setAttachments] = useState<AttachmentResponse[]>([]);
   const [deliveries, setDeliveries] = useState<DeliveryResponse[]>([]);
   const [recipientTitles, setRecipientTitles] = useState<Record<string, string>>({});
+  const [comments, setComments] = useState<LetterCommentResponse[]>([]);
+  const [commentTitles, setCommentTitles] = useState<Record<string, string>>({});
+  const [newComment, setNewComment] = useState("");
+  const [editingComment, setEditingComment] = useState<string | null>(null);
+  const [editCommentText, setEditCommentText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [dispatching, setDispatching] = useState(false);
   const [recipients, setRecipients] = useState<string[]>([]);
@@ -100,7 +106,39 @@ export default function LetterDetailPage() {
         setRecipientTitles(titles);
       })
       .catch(() => {});
+    api
+      .get<LetterCommentResponse[]>(`/api/v2/letters/${id}/comments`)
+      .then(async (rows) => {
+        setComments(rows);
+        const titles: Record<string, string> = {};
+        await Promise.all(
+          Array.from(new Set(rows.map((row) => row.authorPositionId))).map(async (positionId) => {
+            try {
+              const position = await api.get<{ title: string }>(
+                `/api/v2/identity/positions/${positionId}`,
+              );
+              titles[positionId] = position.title;
+            } catch {
+              titles[positionId] = positionId.slice(0, 8) + "…";
+            }
+          }),
+        );
+        setCommentTitles(titles);
+      })
+      .catch(() => {});
   }, [id]);
+
+  const postComment = () =>
+    act(async () => {
+      await api.post(`/api/v2/letters/${id}/comments`, { comment: newComment });
+      setNewComment("");
+    }, "Comment posted");
+
+  const saveComment = () =>
+    act(async () => {
+      await api.put(`/api/v2/letter-comments/${editingComment}`, { comment: editCommentText });
+      setEditingComment(null);
+    }, "Comment updated");
 
   useEffect(reload, [reload]);
 
@@ -385,6 +423,82 @@ export default function LetterDetailPage() {
           </ul>
         </Card>
       )}
+
+      <Card title={`Discussion (${comments.length})`}>
+        {comments.length === 0 && (
+          <p className="pb-4 text-center text-sm text-slate-400">
+            No comments yet — start the discussion around this letter.
+          </p>
+        )}
+        <ul className="mb-4 space-y-4">
+          {comments.map((comment) => {
+            const mine = comment.authorActorId === loadSession()?.actorId;
+            return (
+              <li key={comment.id} className="flex gap-3 text-sm">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-50 text-xs font-semibold text-primary-700">
+                  {(commentTitles[comment.authorPositionId] ?? "?").charAt(0).toUpperCase()}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium text-ink">
+                      {commentTitles[comment.authorPositionId] ?? "…"}
+                    </span>
+                    <span className="text-xs text-slate-400">
+                      {comment.createdAtEthiopian ?? formatDate(comment.createdAt)}
+                      {comment.updatedAt !== comment.createdAt && " · edited"}
+                    </span>
+                    {mine && editingComment !== comment.id && (
+                      <button
+                        className="text-xs font-medium text-primary-700 hover:underline"
+                        onClick={() => {
+                          setEditingComment(comment.id);
+                          setEditCommentText(comment.comment);
+                        }}
+                      >
+                        Edit
+                      </button>
+                    )}
+                  </p>
+                  {editingComment === comment.id ? (
+                    <div className="mt-1.5 space-y-2">
+                      <textarea
+                        className="w-full rounded-lg border border-outline bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-primary-500 focus:shadow-glow"
+                        rows={3}
+                        value={editCommentText}
+                        onChange={(e) => setEditCommentText(e.target.value)}
+                      />
+                      <div className="flex gap-2">
+                        <Button onClick={saveComment} disabled={busy || !editCommentText.trim()}>
+                          Save comment
+                        </Button>
+                        <Button variant="ghost" onClick={() => setEditingComment(null)}>
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="mt-1 whitespace-pre-wrap leading-6 text-ink-soft">
+                      {comment.comment}
+                    </p>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="flex items-end gap-2">
+          <textarea
+            className="min-h-[42px] flex-1 rounded-lg border border-outline bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-primary-500 focus:shadow-glow"
+            rows={2}
+            placeholder="Write a comment for the people reviewing this letter…"
+            value={newComment}
+            onChange={(e) => setNewComment(e.target.value)}
+          />
+          <Button onClick={postComment} disabled={busy || !newComment.trim()}>
+            Comment
+          </Button>
+        </div>
+      </Card>
 
       {customizing && (
         <Card

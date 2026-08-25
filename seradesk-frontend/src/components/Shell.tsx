@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  Activity,
   Bell,
   Building2,
   CheckSquare,
@@ -34,6 +35,7 @@ const NAV_GROUPS: {
     items: [
       { href: "/", label: "Home", icon: Home },
       { href: "/insights", label: "Insights", icon: LineChart },
+      { href: "/activity", label: "Activity", icon: Activity },
     ],
   },
   {
@@ -76,6 +78,7 @@ const EVENT_LABELS: Record<string, string> = {
   "letters.returned": "A letter was returned for adjustment",
   "letters.rejected": "A letter was rejected",
   "letters.escalated": "A letter was escalated",
+  "letters.commented": "Someone commented on a letter",
   "identity.delegation.created": "A delegation is waiting for acceptance",
   "identity.delegation.accepted": "A delegation was accepted",
 };

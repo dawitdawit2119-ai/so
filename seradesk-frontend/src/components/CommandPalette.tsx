@@ -35,6 +35,7 @@ const NAV_ENTRIES: Entry[] = [
   { key: "nav-approvals", group: "Navigate", label: "Approvals", href: "/approvals", icon: CheckSquare },
   { key: "nav-inbox", group: "Navigate", label: "Inbox", href: "/inbox", icon: Inbox },
   { key: "nav-insights", group: "Navigate", label: "Insights", href: "/insights", icon: LineChart },
+  { key: "nav-activity", group: "Navigate", label: "Activity feed", href: "/activity", icon: LineChart },
   { key: "nav-templates", group: "Navigate", label: "Template studio", href: "/templates", icon: LayoutTemplate },
   { key: "nav-directory", group: "Navigate", label: "Directory (org chart)", href: "/directory", icon: Network },
   { key: "nav-people", group: "Navigate", label: "People", href: "/people", icon: UsersRound },
