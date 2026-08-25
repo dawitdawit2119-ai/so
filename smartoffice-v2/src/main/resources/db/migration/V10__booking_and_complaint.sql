@@ -3,7 +3,7 @@
 
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
-CREATE TABLE IF NOT EXISTS booking.resources (
+CREATE TABLE IF NOT EXISTS reservations.resources (
     id            VARCHAR(64) PRIMARY KEY,
     tenant_id     VARCHAR(64)  NOT NULL,
     name          VARCHAR(255) NOT NULL,
@@ -14,12 +14,12 @@ CREATE TABLE IF NOT EXISTS booking.resources (
     created_at    TIMESTAMP WITH TIME ZONE NOT NULL,
     updated_at    TIMESTAMP WITH TIME ZONE NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_booking_resources_tenant ON booking.resources (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_booking_resources_tenant ON reservations.resources (tenant_id);
 
-CREATE TABLE IF NOT EXISTS booking.bookings (
+CREATE TABLE IF NOT EXISTS reservations.bookings (
     id                 VARCHAR(64) PRIMARY KEY,
     tenant_id          VARCHAR(64) NOT NULL,
-    resource_id        VARCHAR(64) NOT NULL REFERENCES booking.resources (id),
+    resource_id        VARCHAR(64) NOT NULL REFERENCES reservations.resources (id),
     booked_by_actor_id VARCHAR(64) NOT NULL,
     start_time         TIMESTAMP WITH TIME ZONE NOT NULL,
     end_time           TIMESTAMP WITH TIME ZONE NOT NULL,
@@ -36,11 +36,11 @@ CREATE TABLE IF NOT EXISTS booking.bookings (
         tstzrange(start_time, end_time) WITH &&
     ) WHERE (status = 'CONFIRMED')
 );
-CREATE INDEX IF NOT EXISTS idx_bookings_actor ON booking.bookings (tenant_id, booked_by_actor_id);
+CREATE INDEX IF NOT EXISTS idx_bookings_actor ON reservations.bookings (tenant_id, booked_by_actor_id);
 
-CREATE SCHEMA IF NOT EXISTS complaint;
+CREATE SCHEMA IF NOT EXISTS complaints;
 
-CREATE TABLE IF NOT EXISTS complaint.complaints (
+CREATE TABLE IF NOT EXISTS complaints.complaints (
     id            VARCHAR(64) PRIMARY KEY,
     tenant_id     VARCHAR(64)  NOT NULL,
     tracking_code VARCHAR(32)  NOT NULL,
@@ -55,4 +55,4 @@ CREATE TABLE IF NOT EXISTS complaint.complaints (
     CONSTRAINT uq_complaints_tracking UNIQUE (tenant_id, tracking_code)
 );
 CREATE INDEX IF NOT EXISTS idx_complaints_department
-    ON complaint.complaints (tenant_id, department_id, status);
+    ON complaints.complaints (tenant_id, department_id, status);

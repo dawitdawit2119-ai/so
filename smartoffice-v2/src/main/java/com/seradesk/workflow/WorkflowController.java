@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v2/workflows")
+@RequestMapping("/api/v2/workflow")
 public class WorkflowController {
 
     private final WorkflowService workflowService;

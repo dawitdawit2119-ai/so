@@ -1,6 +1,6 @@
 spring:
   application:
-    name: seradesk-platform-kernel
+    name: seradesk-platform-core
   threads:
     virtual:
       enabled: true

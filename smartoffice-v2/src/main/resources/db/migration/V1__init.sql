@@ -1,14 +1,14 @@
--- Initialize PostgreSQL Schemas for SeraDesk v2 Platform Kernel
+-- Initialize PostgreSQL Schemas for SeraDesk v2 Platform Core
 
-CREATE SCHEMA IF NOT EXISTS iam;
-CREATE SCHEMA IF NOT EXISTS booking;
-CREATE SCHEMA IF NOT EXISTS record;
-CREATE SCHEMA IF NOT EXISTS dms;
-CREATE SCHEMA IF NOT EXISTS performance;
+CREATE SCHEMA IF NOT EXISTS identity;
+CREATE SCHEMA IF NOT EXISTS reservations;
+CREATE SCHEMA IF NOT EXISTS letters;
+CREATE SCHEMA IF NOT EXISTS documents;
+CREATE SCHEMA IF NOT EXISTS goals;
 CREATE SCHEMA IF NOT EXISTS outbox;
 
 -- Org Closure Table for single-query organizational hierarchy lookups
-CREATE TABLE IF NOT EXISTS iam.org_closure (
+CREATE TABLE IF NOT EXISTS identity.org_closure (
     ancestor_id VARCHAR(64) NOT NULL,
     descendant_id VARCHAR(64) NOT NULL,
     depth INT NOT NULL,

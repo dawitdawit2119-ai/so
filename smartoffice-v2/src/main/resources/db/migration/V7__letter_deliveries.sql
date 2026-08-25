@@ -1,13 +1,13 @@
--- The receiving side of correspondence: one row per recipient position,
+-- The receiving side of letters: one row per recipient position,
 -- forming a reassignment tree via parent_delivery_id.
 
-CREATE TABLE IF NOT EXISTS record.letter_deliveries (
+CREATE TABLE IF NOT EXISTS letters.letter_deliveries (
     id                    VARCHAR(64) PRIMARY KEY,
     tenant_id             VARCHAR(64) NOT NULL,
-    letter_id             VARCHAR(64) NOT NULL REFERENCES record.letters (id),
+    letter_id             VARCHAR(64) NOT NULL REFERENCES letters.letters (id),
     recipient_position_id VARCHAR(64) NOT NULL,
     assigner_actor_id     VARCHAR(64),
-    parent_delivery_id    VARCHAR(64) REFERENCES record.letter_deliveries (id),
+    parent_delivery_id    VARCHAR(64) REFERENCES letters.letter_deliveries (id),
     channel               VARCHAR(32) NOT NULL,
     status                VARCHAR(32) NOT NULL,
     remark                TEXT,
@@ -17,6 +17,6 @@ CREATE TABLE IF NOT EXISTS record.letter_deliveries (
     updated_at            TIMESTAMP WITH TIME ZONE NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_letter_deliveries_recipient
-    ON record.letter_deliveries (tenant_id, recipient_position_id, channel);
+    ON letters.letter_deliveries (tenant_id, recipient_position_id, channel);
 CREATE INDEX IF NOT EXISTS idx_letter_deliveries_letter
-    ON record.letter_deliveries (tenant_id, letter_id);
+    ON letters.letter_deliveries (tenant_id, letter_id);

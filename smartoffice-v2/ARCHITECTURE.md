@@ -9,10 +9,10 @@ by tests that fail the build (`ArchitectureTest` + `ModulithVerificationTest`).
 The legacy system broke because every service shared one entity library and one database, so any
 change rippled everywhere. Here:
 
-1. **Each context owns its own Postgres schema** (`iam`, `record`, …). Cross-context SQL joins
+1. **Each context owns its own Postgres schema** (`people`, `record`, …). Cross-context SQL joins
    are forbidden — other contexts' ids are opaque strings.
 2. **Cross-context calls go only through published APIs** — the interfaces in a context's *root
-   package* (e.g. `com.seradesk.iam.IamHierarchyApi`). Touching another context's internals
+   package* (e.g. `com.seradesk.identity.OrgDirectoryApi`). Touching another context's internals
    fails `mvn test`.
 3. **Cross-context notifications go through the transactional outbox** — events staged in
    `outbox.events` inside the same DB transaction as the state change, relayed to the
@@ -40,7 +40,7 @@ Dependencies point inward: `adapter → application → domain`. The domain neve
 Aggregates carry only their **structural core** as columns (ids, relations, a display label,
 lifecycle state). Everything descriptive lives in an `attributes` JSONB column, validated
 against the tenant's schema registered via `POST /api/v2/schemas`
-(`kernel.schema.SchemaRegistry`, persisted in `kernel.entity_schemas`). Adding or removing a
+(`core.schema.SchemaRegistry`, persisted in `core.entity_schemas`). Adding or removing a
 business field is a runtime API call — **never a Flyway migration, never a release**.
 Attribute values stay queryable (e.g. the employee-email uniqueness check runs on
 `attributes ->> 'email'` with an expression index).
@@ -64,7 +64,7 @@ letter types/statuses as data without recompiling.
 
 - **Actor identity**: "who did this" is always a *position assignment* (or accepted delegation),
   never a bare user — carried in the `x-current-position-id` header, resolved via
-  `IamHierarchyApi.findActor`. Tenant context (`x-tenant-id`, `x-correlation-id`, …) is bound
+  `OrgDirectoryApi.findActor`. Tenant context (`x-tenant-id`, `x-correlation-id`, …) is bound
   per-request by `TenantContextFilter` into `RequestContextHolder` and echoed into logs (MDC),
   outbox rows, and RabbitMQ headers.
 - **Standard approval workflow**: a submitted letter climbs `reportsToPositionId` hop by hop;
@@ -74,9 +74,9 @@ letter types/statuses as data without recompiling.
   **Ethiopian year**) and issued by a single atomic `INSERT … ON CONFLICT … RETURNING`
   (the legacy read-then-increment off-by-one is fixed). The Ethiopian calendar conversion is
   JDN-based (`EthiopianDate`) — correct across new-year boundaries, unlike the legacy "-8" hack.
-- **Department tree**: closure table (`iam.department_closure`) — subtree/ancestor queries are
+- **Department tree**: closure table (`identity.department_closure`) — subtree/ancestor queries are
   one indexed lookup at any depth.
-- **Errors**: domain code throws `kernel.error.*` (`NotFoundException` → 404,
+- **Errors**: domain code throws `core.error.*` (`NotFoundException` → 404,
   `InvalidRequestException` → 400, `ConflictException` → 409, `ForbiddenException` → 403), each
   with a stable snake_case `code` the frontend keys translations on. Unexpected exceptions are
   logged with the correlation id and never leak internals.
@@ -84,10 +84,10 @@ letter types/statuses as data without recompiling.
 ## Authentication & sessions
 
 Every business endpoint requires `Authorization: Bearer <token>`. Only three things are public:
-`POST /api/v2/iam/auth/bootstrap` (one-time: creates the tenant's first admin employee +
-account, refuses once any account exists), `POST /api/v2/iam/auth/login`, and docs/health.
+`POST /api/v2/identity/auth/bootstrap` (one-time: creates the tenant's first admin employee +
+account, refuses once any account exists), `POST /api/v2/identity/auth/login`, and docs/health.
 
-- Sessions are **DB-backed and revocable** (`iam.sessions`, SHA-256 token hashes only); expiry
+- Sessions are **DB-backed and revocable** (`identity.sessions`, SHA-256 token hashes only); expiry
   is materialized lazily; logout and revoke are immediate.
 - The `x-current-position-id` actor header is **verified against the session's employee** —
   a forged header fails authentication.
@@ -107,7 +107,7 @@ reporting line, forming a delivery tree.
 
 ## Roles & permissions
 
-Permission keys are open dotted strings (`letters.dispatch`, `iam.structure.manage`) — new
+Permission keys are open dotted strings (`letters.dispatch`, `people.structure.manage`) — new
 capabilities are data, never code. A `Role` holds a set of keys (`*` = everything, `letters.*`
 = the prefix) and is assigned to a **POSITION** (inherited by holders and active delegates) or
 an **EMPLOYEE**. The effective set is the union of both. Other contexts check through the
@@ -119,14 +119,14 @@ dispatch.
 ## Attachments, QR verification, notifications
 
 - **Attachments**: bytes go client ↔ MinIO directly via presigned URLs
-  (`kernel.storage.StorageProviderPort`); the platform stores metadata only. An attachment is
+  (`core.storage.StorageProviderPort`); the platform stores metadata only. An attachment is
   `PENDING_UPLOAD` until confirmation, and confirmation is validated against the store — no
   phantom files.
 - **Verification**: `GET /api/v2/letters/verify/{id}` is public (it's what the printed QR
   points at) and returns reference number/status/dispatch date plus a real scannable QR PNG
   (ZXing) — never letter content.
 - **Notifications**: the Notification context consumes the platform event stream from RabbitMQ
-  (`record.#`, `iam.#` bound to `seradesk.events`), persists per-position notifications, and
+  (`record.#`, `people.#` bound to `seradesk.events`), persists per-position notifications, and
   pushes them over STOMP to `/topic/tenant/{tenantId}`. Contexts stay decoupled — Record never
   calls Notification; it publishes facts.
 

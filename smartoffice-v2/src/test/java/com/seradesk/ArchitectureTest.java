@@ -40,9 +40,9 @@ class ArchitectureTest {
     /** Bounded contexts never touch each other's persistence internals. */
     @ArchTest
     static final ArchRule recordNeverTouchesIamInternals = noClasses()
-            .that().resideInAPackage("com.seradesk.record..")
+            .that().resideInAPackage("com.seradesk.letters..")
             .should().dependOnClassesThat().resideInAnyPackage(
-                    "com.seradesk.iam.domain..", "com.seradesk.iam.application..",
-                    "com.seradesk.iam.adapter..")
-            .because("cross-context access goes through the published API in com.seradesk.iam only");
+                    "com.seradesk.identity.domain..", "com.seradesk.identity.application..",
+                    "com.seradesk.identity.adapter..")
+            .because("cross-context access goes through the published API in com.seradesk.identity only");
 }

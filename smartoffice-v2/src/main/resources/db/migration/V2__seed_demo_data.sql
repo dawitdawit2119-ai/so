@@ -1,5 +1,5 @@
 -- Seed Initial Org Hierarchy Closure Relations
-INSERT INTO iam.org_closure (ancestor_id, descendant_id, depth) VALUES
+INSERT INTO identity.org_closure (ancestor_id, descendant_id, depth) VALUES
 ('unit-headquarters', 'unit-headquarters', 0),
 ('unit-headquarters', 'unit-it-department', 1),
 ('unit-headquarters', 'unit-hr-department', 1),
@@ -9,5 +9,5 @@ ON CONFLICT DO NOTHING;
 
 -- Seed Initial Outbox Event for Diagnostics Demo
 INSERT INTO outbox.events (id, event_name, aggregate_id, tenant_id, payload, status) VALUES
-('evt-seed-1', 'SystemInitializedEvent', 'sys-1', 'tenant-default', '{"message": "SeraDesk v2 Platform Kernel Initialized"}', 'PUBLISHED')
+('evt-seed-1', 'SystemInitializedEvent', 'sys-1', 'tenant-default', '{"message": "SeraDesk v2 Platform Core Initialized"}', 'PUBLISHED')
 ON CONFLICT DO NOTHING;

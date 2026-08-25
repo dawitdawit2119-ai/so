@@ -1,9 +1,9 @@
 -- Record bounded context: official letters, approval flows, action audit, and
 -- atomic reference-number counters. No foreign keys into other contexts'
--- schemas — organizational ids are opaque references resolved via the IAM
+-- schemas — organizational ids are opaque references resolved via the People
 -- published API, never joined.
 
-CREATE TABLE IF NOT EXISTS record.letters (
+CREATE TABLE IF NOT EXISTS letters.letters (
     id                      VARCHAR(64) PRIMARY KEY,
     tenant_id               VARCHAR(64) NOT NULL,
     department_id           VARCHAR(64) NOT NULL,
@@ -27,14 +27,14 @@ CREATE TABLE IF NOT EXISTS record.letters (
     dispatched_at           TIMESTAMP WITH TIME ZONE,
     dispatched_at_ethiopian VARCHAR(64)
 );
-CREATE INDEX IF NOT EXISTS idx_letters_tenant_author ON record.letters (tenant_id, author_actor_id);
-CREATE INDEX IF NOT EXISTS idx_letters_tenant_status ON record.letters (tenant_id, status);
-CREATE INDEX IF NOT EXISTS idx_letters_reference_number ON record.letters (tenant_id, reference_number);
+CREATE INDEX IF NOT EXISTS idx_letters_tenant_author ON letters.letters (tenant_id, author_actor_id);
+CREATE INDEX IF NOT EXISTS idx_letters_tenant_status ON letters.letters (tenant_id, status);
+CREATE INDEX IF NOT EXISTS idx_letters_reference_number ON letters.letters (tenant_id, reference_number);
 
-CREATE TABLE IF NOT EXISTS record.approval_flows (
+CREATE TABLE IF NOT EXISTS letters.approval_flows (
     id                           VARCHAR(64) PRIMARY KEY,
     tenant_id                    VARCHAR(64) NOT NULL,
-    letter_id                    VARCHAR(64) NOT NULL REFERENCES record.letters (id),
+    letter_id                    VARCHAR(64) NOT NULL REFERENCES letters.letters (id),
     current_approver_position_id VARCHAR(64) NOT NULL,
     is_active                    BOOLEAN     NOT NULL,
     on_review                    BOOLEAN     NOT NULL DEFAULT FALSE,
@@ -46,14 +46,14 @@ CREATE TABLE IF NOT EXISTS record.approval_flows (
 );
 -- One live approval flow per letter, enforced by the database itself.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_approval_flows_active_letter
-    ON record.approval_flows (letter_id) WHERE is_active;
+    ON letters.approval_flows (letter_id) WHERE is_active;
 CREATE INDEX IF NOT EXISTS idx_approval_flows_approver
-    ON record.approval_flows (tenant_id, current_approver_position_id) WHERE is_active;
+    ON letters.approval_flows (tenant_id, current_approver_position_id) WHERE is_active;
 
-CREATE TABLE IF NOT EXISTS record.approval_actions (
+CREATE TABLE IF NOT EXISTS letters.approval_actions (
     id                   VARCHAR(64) PRIMARY KEY,
     tenant_id            VARCHAR(64) NOT NULL,
-    letter_id            VARCHAR(64) NOT NULL REFERENCES record.letters (id),
+    letter_id            VARCHAR(64) NOT NULL REFERENCES letters.letters (id),
     flow_id              VARCHAR(64),
     actor_id             VARCHAR(64),
     position_id          VARCHAR(64),
@@ -62,11 +62,11 @@ CREATE TABLE IF NOT EXISTS record.approval_actions (
     created_at           TIMESTAMP WITH TIME ZONE NOT NULL,
     created_at_ethiopian VARCHAR(64)
 );
-CREATE INDEX IF NOT EXISTS idx_approval_actions_letter ON record.approval_actions (tenant_id, letter_id);
+CREATE INDEX IF NOT EXISTS idx_approval_actions_letter ON letters.approval_actions (tenant_id, letter_id);
 
 -- Atomic per-(tenant, department, prefix, Ethiopian year) counters; a single
 -- upsert ... RETURNING issues the next number race-free.
-CREATE TABLE IF NOT EXISTS record.reference_number_counters (
+CREATE TABLE IF NOT EXISTS letters.reference_number_counters (
     tenant_id     VARCHAR(64) NOT NULL,
     department_id VARCHAR(64) NOT NULL,
     prefix        VARCHAR(64) NOT NULL,
