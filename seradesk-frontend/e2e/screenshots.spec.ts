@@ -45,7 +45,7 @@ test("capture screens", async ({ page }) => {
   await page.getByLabel("Email").fill(EMAIL);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.getByText("Choose how you act").waitFor();
+  await page.getByRole("heading", { name: "Choose how you act" }).waitFor();
   await page.screenshot({ path: "shots/02-select-position.png" });
 
   await page.getByRole("button", { name: /Operations Director/ }).click();

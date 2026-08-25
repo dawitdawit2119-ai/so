@@ -103,7 +103,7 @@ async function login(page: Page, email: string, positionLabel: string) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText("Choose how you act")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Choose how you act" })).toBeVisible();
   await page.getByRole("button", { name: new RegExp(positionLabel) }).click();
   await expect(page).toHaveURL(/\/letters/);
 }

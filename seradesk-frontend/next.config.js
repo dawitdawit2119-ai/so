@@ -1,20 +1,17 @@
+const path = require("path");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  webpack: (config, { isServer }) => {
-    if (isServer) {
-      // Browser-only libraries (AI background removal runs on WASM in the
-      // client); their Node builds must never enter the server bundle.
-      config.resolve.alias = {
-        ...config.resolve.alias,
-        "@imgly/background-removal": false,
-        "onnxruntime-web": false,
-        // konva's node entry wants the native `canvas` package; the editor is
-        // client-only (next/dynamic ssr:false), so stub it on the server.
-        canvas: false,
-      };
-    }
-    return config;
+  turbopack: {
+    // Keep module resolution anchored to this app (the user home dir has a
+    // stray package-lock.json that Turbopack would otherwise consider).
+    root: __dirname,
+    resolveAlias: {
+      // konva's node entry wants the native `canvas` package; the editor is
+      // client-only (next/dynamic ssr:false), so resolve it to an empty stub.
+      canvas: path.join(__dirname, "stubs", "empty.js"),
+    },
   },
 };
 
