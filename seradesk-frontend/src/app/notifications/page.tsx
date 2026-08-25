@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type NotificationResponse } from "@/lib/api";
-import { Button, Card, EmptyState, ErrorNote, formatDate } from "@/components/ui";
+import { Button, Card, EmptyState, ErrorNote, ListSkeleton, TimeAgo } from "@/components/ui";
 
 export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<NotificationResponse[] | null>(null);
@@ -17,11 +17,16 @@ export default function NotificationsPage() {
 
   useEffect(reload, [reload]);
 
+  // Optimistic: flip locally right away, roll back if the server disagrees.
   const markRead = async (id: string) => {
+    const previous = notifications;
+    setNotifications(
+      (prev) => prev?.map((n) => (n.id === id ? { ...n, read: true } : n)) ?? prev,
+    );
     try {
       await api.patch(`/api/v2/notifications/${id}/read`);
-      reload();
     } catch (e) {
+      setNotifications(previous);
       setError(e instanceof ApiError ? e.message : "Could not mark as read");
     }
   };
@@ -45,7 +50,7 @@ export default function NotificationsPage() {
             >
               <div>
                 <p className="text-sm font-medium text-slate-700">{notification.eventName}</p>
-                <p className="text-xs text-slate-400">{formatDate(notification.createdAt)}</p>
+                <p className="text-xs text-slate-400"><TimeAgo iso={notification.createdAt} /></p>
               </div>
               {!notification.read && (
                 <Button variant="ghost" onClick={() => markRead(notification.id)}>

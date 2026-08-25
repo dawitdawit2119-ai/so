@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { FileDown, FileText, Flame, Paintbrush, Paperclip, Pencil, Save, Send, Truck } from "lucide-react";
 import { AssetLibrary, type AssetInfo } from "@/components/canvas/AssetLibrary";
 import { PositionPicker } from "@/components/PositionPicker";
+import { useToast } from "@/lib/toast";
 import type { CanvasEditorHandle } from "@/components/canvas/CanvasEditor";
 import { PAGE_WIDTH, newId, parseLayout, type CanvasElement } from "@/components/canvas/types";
 import { downloadDataUrl, exportPdfFromImages, snapshotElement } from "@/lib/exporters";
@@ -52,6 +53,7 @@ export default function LetterDetailPage() {
   const [backdrop, setBackdrop] = useState<CanvasElement[]>([]);
   const overlayEditorRef = useRef<CanvasEditorHandle>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const toast = useToast();
 
   const reload = useCallback(() => {
     api.get<LetterResponse>(`/api/v2/letters/${id}`).then(setLetter).catch(showError);
@@ -68,11 +70,12 @@ export default function LetterDetailPage() {
     setError(e instanceof ApiError ? e.message : "Request failed");
   }
 
-  const act = async (fn: () => Promise<unknown>) => {
+  const act = async (fn: () => Promise<unknown>, successMessage?: string) => {
     setBusy(true);
     setError(null);
     try {
       await fn();
+      if (successMessage) toast.success(successMessage);
       reload();
     } catch (e) {
       showError(e);
@@ -81,7 +84,7 @@ export default function LetterDetailPage() {
     }
   };
 
-  const submit = () => act(() => api.post("/api/v2/approvals/submit", { letterId: id }));
+  const submit = () => act(() => api.post("/api/v2/approvals/submit", { letterId: id }), "Submitted — waiting on the first approver");
 
   const openEdit = () => {
     setEditSubject(letter?.subject ?? "");
@@ -104,7 +107,9 @@ export default function LetterDetailPage() {
         ccPositionIds: cc,
       });
       setDispatching(false);
-    });
+    }, "Dispatched — reference number assigned");
+
+  const confirmAttachment = "Attachment uploaded";
 
   const uploadAttachment = async (file: File) => {
     setBusy(true);
@@ -123,6 +128,7 @@ export default function LetterDetailPage() {
       });
       if (!put.ok) throw new Error(`Storage upload failed (${put.status})`);
       await api.patch(`/api/v2/attachments/${ticket.id}/uploaded`);
+      toast.success(confirmAttachment);
       reload();
     } catch (e) {
       showError(e);
@@ -152,7 +158,7 @@ export default function LetterDetailPage() {
         ...(letter?.attributes ?? {}),
         canvasOverlay: overlay,
       });
-    });
+    }, "Layout saved — the official PDF will include it");
 
   const placeAsset = (asset: AssetInfo) => {
     if (!asset.downloadUrl) return;

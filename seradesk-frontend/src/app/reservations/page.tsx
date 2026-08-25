@@ -11,7 +11,9 @@ import {
   Modal,
   StatusBadge,
   formatDate,
+  ConfirmDialog,
 } from "@/components/ui";
+import { useToast } from "@/lib/toast";
 
 export default function ReservationsPage() {
   const [resources, setResources] = useState<ResourceResponse[]>([]);
@@ -26,6 +28,8 @@ export default function ReservationsPage() {
   const [resourceName, setResourceName] = useState("");
   const [resourceType, setResourceType] = useState("MEETING_ROOM");
   const [busy, setBusy] = useState(false);
+  const [cancelling, setCancelling] = useState<string | null>(null);
+  const toast = useToast();
 
   const fail = (e: unknown) =>
     setError(e instanceof ApiError ? e.message : "Request failed");
@@ -49,6 +53,7 @@ export default function ReservationsPage() {
       });
       setBooking(null);
       setPurpose("");
+      toast.success("Booked — the slot is yours");
       reload();
     } catch (e) {
       fail(e);
@@ -142,7 +147,7 @@ export default function ReservationsPage() {
               <span className="flex items-center gap-2">
                 <StatusBadge status={row.status} />
                 {row.status === "CONFIRMED" && (
-                  <Button variant="danger" onClick={() => cancel(row.id)}>
+                  <Button variant="danger" onClick={() => setCancelling(row.id)}>
                     Cancel
                   </Button>
                 )}
@@ -195,6 +200,19 @@ export default function ReservationsPage() {
             </Button>
           </div>
         </Modal>
+      )}
+
+      {cancelling && (
+        <ConfirmDialog
+          title="Cancel this booking?"
+          message="The time slot is released immediately and anyone can book it."
+          confirmLabel="Cancel booking"
+          onConfirm={async () => {
+            await cancel(cancelling);
+            toast.success("Booking cancelled — slot released");
+          }}
+          onClose={() => setCancelling(null)}
+        />
       )}
 
       {schedule && (

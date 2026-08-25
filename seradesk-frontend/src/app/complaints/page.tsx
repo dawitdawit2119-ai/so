@@ -12,7 +12,9 @@ import {
   StatusBadge,
   TextArea,
   formatDate,
+  ConfirmDialog,
 } from "@/components/ui";
+import { useToast } from "@/lib/toast";
 
 const STATUSES = ["SUBMITTED", "IN_REVIEW", "RESOLVED", "DISMISSED"] as const;
 
@@ -23,6 +25,7 @@ export default function ComplaintsPage() {
   const [closing, setClosing] = useState<{ id: string; action: "resolve" | "dismiss" } | null>(null);
   const [remark, setRemark] = useState("");
   const [busy, setBusy] = useState(false);
+  const toast = useToast();
 
   const reload = useCallback(() => {
     api
@@ -49,6 +52,7 @@ export default function ComplaintsPage() {
     setError(null);
     try {
       await fn();
+      toast.success("Done");
       setClosing(null);
       setRemark("");
       reload();

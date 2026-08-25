@@ -9,6 +9,7 @@ import {
   CalendarClock,
   CheckSquare,
   FolderOpen,
+  Home,
   Inbox,
   LayoutTemplate,
   LifeBuoy,
@@ -18,9 +19,28 @@ import {
   UsersRound,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { useToast } from "@/lib/toast";
 import { API_BASE, api, loadSession } from "@/lib/api";
 
+const EVENT_LABELS: Record<string, string> = {
+  "letters.delivered": "A letter arrived in an inbox",
+  "letters.dispatched": "A letter was dispatched",
+  "letters.approved": "A letter was approved",
+  "letters.submitted": "A letter was submitted for approval",
+  "letters.moved": "A letter moved to the next approver",
+  "letters.returned": "A letter was returned for adjustment",
+  "letters.rejected": "A letter was rejected",
+  "letters.escalated": "A letter was escalated",
+  "identity.delegation.created": "A delegation is waiting for acceptance",
+  "identity.delegation.accepted": "A delegation was accepted",
+  "documents.shared": "A document was shared",
+  "helpdesk.ticket.created": "A new support ticket was opened",
+  "helpdesk.ticket.resolved": "A support ticket was resolved",
+  "complaints.submitted": "A new complaint was submitted",
+};
+
 const NAV = [
+  { href: "/", label: "Home", icon: Home },
   { href: "/letters", label: "Letters", icon: Mail },
   { href: "/approvals", label: "Approvals", icon: CheckSquare },
   { href: "/inbox", label: "Inbox", icon: Inbox },
@@ -47,9 +67,12 @@ function Wordmark() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const { session, ready, logout } = useAuth();
+  const toast = useToast();
   const pathname = usePathname();
   const router = useRouter();
   const [unread, setUnread] = useState(0);
+  const [approvalsCount, setApprovalsCount] = useState(0);
+  const [inboxCount, setInboxCount] = useState(0);
 
   const isPublic = PUBLIC_ROUTES.some((route) => pathname.startsWith(route));
 
@@ -67,8 +90,16 @@ export function Shell({ children }: { children: ReactNode }) {
     let cancelled = false;
     const poll = async () => {
       try {
-        const result = await api.get<{ unread: number }>("/api/v2/notifications/my/unread-count");
-        if (!cancelled) setUnread(result.unread);
+        const [unreadResult, queue, inbox] = await Promise.all([
+          api.get<{ unread: number }>("/api/v2/notifications/my/unread-count"),
+          api.get<unknown[]>("/api/v2/approvals/my-queue"),
+          api.get<{ status: string }[]>("/api/v2/deliveries/my-inbox?channel=ACTION"),
+        ]);
+        if (!cancelled) {
+          setUnread(unreadResult.unread);
+          setApprovalsCount(queue.length);
+          setInboxCount(inbox.filter((d) => d.status === "PENDING" || d.status === "SEEN").length);
+        }
       } catch {
         // polling is best-effort
       }
@@ -91,7 +122,16 @@ export function Shell({ children }: { children: ReactNode }) {
         client.onConnect = () => {
           const tenantId = loadSession()?.tenantId;
           if (tenantId) {
-            client.subscribe(`/topic/tenant/${tenantId}`, () => poll());
+            client.subscribe(`/topic/tenant/${tenantId}`, (message) => {
+              poll();
+              try {
+                const event = JSON.parse(message.body) as { eventName?: string };
+                const label = event.eventName ? EVENT_LABELS[event.eventName] : undefined;
+                if (label) toast.info(label);
+              } catch {
+                // unparseable push — counts still refreshed
+              }
+            });
           }
         };
         client.activate();
@@ -106,6 +146,7 @@ export function Shell({ children }: { children: ReactNode }) {
       clearInterval(timer);
       deactivate?.();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.actorId]);
 
   if (isPublic || !session?.actorId) {
@@ -118,7 +159,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col bg-surface">
       {/* Top app bar */}
       <header className="flex h-16 shrink-0 items-center justify-between border-b border-outline bg-white px-4">
-        <Link href="/letters" className="flex items-center gap-2 px-2">
+        <Link href="/" className="flex items-center gap-2 px-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600 text-sm font-bold text-white">
             S
           </span>
@@ -165,7 +206,9 @@ export function Shell({ children }: { children: ReactNode }) {
         <aside className="w-60 shrink-0 py-4 pl-3 pr-2">
           <nav className="space-y-1">
             {NAV.map(({ href, label, icon: Icon }) => {
-              const active = pathname.startsWith(href);
+              const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+              const badge =
+                href === "/approvals" ? approvalsCount : href === "/inbox" ? inboxCount : 0;
               return (
                 <Link
                   key={href}
@@ -177,7 +220,12 @@ export function Shell({ children }: { children: ReactNode }) {
                   }`}
                 >
                   <Icon size={18} className={active ? "text-primary-800" : ""} />
-                  {label}
+                  <span className="flex-1">{label}</span>
+                  {badge > 0 && (
+                    <span className="rounded-full bg-primary-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                      {badge}
+                    </span>
+                  )}
                 </Link>
               );
             })}

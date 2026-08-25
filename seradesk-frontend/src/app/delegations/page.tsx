@@ -12,12 +12,14 @@ import {
 import {
   Button,
   Card,
+  ConfirmDialog,
   EmptyState,
   ErrorNote,
   Input,
   StatusBadge,
   formatDate,
 } from "@/components/ui";
+import { useToast } from "@/lib/toast";
 
 export default function DelegationsPage() {
   const [assignments, setAssignments] = useState<AssignmentResponse[]>([]);
@@ -30,9 +32,14 @@ export default function DelegationsPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [ending, setEnding] = useState<string | null>(null);
+  const toast = useToast();
 
   const session = typeof window !== "undefined" ? loadSession() : null;
   const myAssignment = assignments.find((a) => a.id === session?.actorId) ?? assignments[0];
+
+  const employeeName = (id: string) =>
+    employees.find((e) => e.id === id)?.displayName ?? `${id.slice(0, 8)}…`;
 
   const fail = (e: unknown) => setError(e instanceof ApiError ? e.message : "Request failed");
 
@@ -73,7 +80,10 @@ export default function DelegationsPage() {
     setNotice(null);
     try {
       await fn();
-      if (doneNotice) setNotice(doneNotice);
+      if (doneNotice) {
+        setNotice(doneNotice);
+        toast.success(doneNotice);
+      }
       reload();
     } catch (e) {
       fail(e);
@@ -157,7 +167,7 @@ export default function DelegationsPage() {
           {myDelegates.map((delegation) => (
             <li key={delegation.id} className="flex items-center justify-between py-2.5 text-sm">
               <span className="text-slate-700">
-                to <code className="text-xs">{delegation.delegateEmployeeId.slice(0, 8)}…</code>
+                to <span className="font-medium">{employeeName(delegation.delegateEmployeeId)}</span>
                 <span className="ml-2 text-xs text-slate-400">
                   {formatDate(delegation.startDate)} → {formatDate(delegation.endDate)}
                 </span>
@@ -165,15 +175,7 @@ export default function DelegationsPage() {
               <span className="flex items-center gap-2">
                 <StatusBadge status={delegation.status} />
                 {delegation.status === "ACTIVE" && (
-                  <Button
-                    variant="danger"
-                    onClick={() =>
-                      act(
-                        () => api.patch(`/api/v2/identity/delegations/${delegation.id}/end`),
-                        "Delegation ended.",
-                      )
-                    }
-                  >
+                  <Button variant="danger" onClick={() => setEnding(delegation.id)}>
                     End now
                   </Button>
                 )}
@@ -223,6 +225,20 @@ export default function DelegationsPage() {
           ))}
         </ul>
       </Card>
+      {ending && (
+        <ConfirmDialog
+          title="End this delegation now?"
+          message="The delegate immediately loses the ability to act on your position, and you regain it. This cannot be undone — you would have to create a new delegation."
+          confirmLabel="End delegation"
+          onConfirm={() =>
+            act(
+              () => api.patch(`/api/v2/identity/delegations/${ending}/end`),
+              "Delegation ended.",
+            )
+          }
+          onClose={() => setEnding(null)}
+        />
+      )}
     </div>
   );
 }

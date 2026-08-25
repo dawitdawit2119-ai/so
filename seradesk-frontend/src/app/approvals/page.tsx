@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { api, ApiError, type FlowResponse, type LetterResponse } from "@/lib/api";
-import { Button, Card, EmptyState, ErrorNote, Modal, TextArea, formatDate } from "@/components/ui";
+import { Button, Card, EmptyState, ErrorNote, ListSkeleton, Modal, TextArea, TimeAgo } from "@/components/ui";
+import { useToast } from "@/lib/toast";
 
 interface QueueItem {
   flow: FlowResponse;
@@ -16,6 +17,7 @@ export default function ApprovalsPage() {
   const [deciding, setDeciding] = useState<{ flowId: string; action: string } | null>(null);
   const [remark, setRemark] = useState("");
   const [busy, setBusy] = useState(false);
+  const toast = useToast();
 
   const reload = useCallback(async () => {
     try {
@@ -49,6 +51,13 @@ export default function ApprovalsPage() {
         action: deciding.action,
         remark: remark || null,
       });
+      toast.success(
+        deciding.action === "APPROVE"
+          ? "Approved — the letter moved on"
+          : deciding.action === "REJECT"
+            ? "Letter rejected"
+            : "Letter returned to its author",
+      );
       setDeciding(null);
       setRemark("");
       reload();
@@ -64,7 +73,7 @@ export default function ApprovalsPage() {
       <h1 className="text-[22px] font-normal text-ink">Waiting for my approval</h1>
       <ErrorNote message={error} />
       <Card>
-        {items === null && <p className="py-6 text-center text-sm text-slate-400">Loading…</p>}
+        {items === null && <ListSkeleton rows={4} />}
         {items?.length === 0 && <EmptyState message="Nothing is waiting on you. Well done." />}
         <ul className="divide-y divide-slate-100">
           {items?.map(({ flow, letter }) => (
@@ -77,7 +86,7 @@ export default function ApprovalsPage() {
                   {letter?.subject || flow.letterId}
                 </Link>
                 <p className="text-xs text-slate-400">
-                  {letter?.letterType} · waiting since {formatDate(flow.createdAt)}
+                  {letter?.letterType} · waiting <TimeAgo iso={flow.createdAt} />
                   {letter?.urgent && (
                     <span className="ml-2 rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
                       URGENT

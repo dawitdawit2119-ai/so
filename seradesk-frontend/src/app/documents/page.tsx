@@ -14,7 +14,9 @@ import {
   PageTitle,
   StatusBadge,
   formatDate,
+  ConfirmDialog,
 } from "@/components/ui";
+import { useToast } from "@/lib/toast";
 
 interface FolderRow {
   id: string;
@@ -56,6 +58,8 @@ export default function DocumentsPage() {
   const [sharing, setSharing] = useState<DocumentRow | null>(null);
   const [sharePositions, setSharePositions] = useState<string[]>([]);
   const [search, setSearch] = useState("");
+  const [confirming, setConfirming] = useState<{ kind: "doc" | "folder"; id: string; name: string } | null>(null);
+  const toast = useToast();
 
   const currentFolderId = path.length === 0 ? null : path[path.length - 1].id;
   const fail = (e: unknown) => setError(e instanceof ApiError ? e.message : "Request failed");
@@ -100,6 +104,7 @@ export default function DocumentsPage() {
       });
       if (!put.ok) throw new Error(`Storage upload failed (${put.status})`);
       await api.patch(`/api/v2/documents/versions/${ticket.versionId}/uploaded`);
+      toast.success("Uploaded to your drive");
       reload();
     } catch (e) {
       fail(e);
@@ -167,6 +172,7 @@ export default function DocumentsPage() {
       }
       setSharing(null);
       setSharePositions([]);
+      toast.success("Shared — holders of those positions can now view it");
     } catch (e) {
       fail(e);
     }
@@ -271,10 +277,7 @@ export default function DocumentsPage() {
               </button>
               <Button
                 variant="ghost"
-                onClick={async () => {
-                  await api.del(`/api/v2/documents/folders/${folder.id}`).catch(fail);
-                  reload();
-                }}
+                onClick={() => setConfirming({ kind: "folder", id: folder.id, name: folder.name })}
               >
                 <Trash2 size={14} className="text-slate-400" />
               </Button>
@@ -322,10 +325,7 @@ export default function DocumentsPage() {
                     <button
                       className="flex h-8 w-8 items-center justify-center rounded-full text-ink-soft hover:bg-black/[.06]"
                       title="Move to trash"
-                      onClick={async () => {
-                        await api.del(`/api/v2/documents/${doc.id}`).catch(fail);
-                        reload();
-                      }}
+                      onClick={() => setConfirming({ kind: "doc", id: doc.id, name: doc.name })}
                     >
                       <Trash2 size={15} />
                     </button>
@@ -408,6 +408,32 @@ export default function DocumentsPage() {
             </ul>
           </div>
         </Modal>
+      )}
+
+      {confirming && (
+        <ConfirmDialog
+          title={confirming.kind === "doc" ? "Move to trash?" : "Delete folder?"}
+          message={
+            confirming.kind === "doc"
+              ? `"${confirming.name}" moves to the trash — you can restore it from the Trash tab.`
+              : `"${confirming.name}" will be removed from your drive.`
+          }
+          confirmLabel={confirming.kind === "doc" ? "Move to trash" : "Delete"}
+          onConfirm={async () => {
+            const path =
+              confirming.kind === "doc"
+                ? `/api/v2/documents/${confirming.id}`
+                : `/api/v2/documents/folders/${confirming.id}`;
+            try {
+              await api.del(path);
+              toast.success(confirming.kind === "doc" ? "Moved to trash" : "Folder deleted");
+              reload();
+            } catch (e) {
+              fail(e);
+            }
+          }}
+          onClose={() => setConfirming(null)}
+        />
       )}
 
       {sharing && (

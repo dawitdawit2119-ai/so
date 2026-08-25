@@ -14,7 +14,9 @@ import {
   StatusBadge,
   TextArea,
   formatDate,
+  ListSkeleton,
 } from "@/components/ui";
+import { useToast } from "@/lib/toast";
 
 interface TicketRow {
   id: string;
@@ -45,6 +47,7 @@ export default function HelpdeskPage() {
   const [resolving, setResolving] = useState<TicketRow | null>(null);
   const [resolution, setResolution] = useState("");
   const [busy, setBusy] = useState(false);
+  const toast = useToast();
 
   const fail = (e: unknown) =>
     setError(
@@ -66,11 +69,12 @@ export default function HelpdeskPage() {
     reload();
   }, [reload]);
 
-  const act = async (fn: () => Promise<unknown>) => {
+  const act = async (fn: () => Promise<unknown>, successMessage?: string) => {
     setBusy(true);
     setError(null);
     try {
       await fn();
+      if (successMessage) toast.success(successMessage);
       setCreating(false);
       setAssigning(null);
       setResolving(null);
@@ -127,7 +131,7 @@ export default function HelpdeskPage() {
 
       <Card>
         {rows === null && !error && (
-          <p className="py-6 text-center text-sm text-slate-400">Loading…</p>
+          <ListSkeleton rows={4} />
         )}
         {rows?.length === 0 && <EmptyState message="No tickets here." />}
         <ul className="divide-y divide-slate-100">
@@ -161,7 +165,7 @@ export default function HelpdeskPage() {
                       </Button>
                       <Button
                         variant="secondary"
-                        onClick={() => act(() => api.patch(`/api/v2/helpdesk/tickets/${ticket.id}/start`))}
+                        onClick={() => act(() => api.patch(`/api/v2/helpdesk/tickets/${ticket.id}/start`), "Ticket started")}
                       >
                         Start
                       </Button>
@@ -174,7 +178,7 @@ export default function HelpdeskPage() {
                   {ticket.status === "RESOLVED" && (
                     <Button
                       variant="ghost"
-                      onClick={() => act(() => api.patch(`/api/v2/helpdesk/tickets/${ticket.id}/close`))}
+                      onClick={() => act(() => api.patch(`/api/v2/helpdesk/tickets/${ticket.id}/close`), "Ticket closed")}
                     >
                       Close
                     </Button>
@@ -206,7 +210,7 @@ export default function HelpdeskPage() {
               className="w-full"
               disabled={busy}
               onClick={() =>
-                act(() => api.post("/api/v2/helpdesk/tickets", { subject, description, priority }))
+                act(() => api.post("/api/v2/helpdesk/tickets", { subject, description, priority }), "Ticket created — 24h SLA started")
               }
             >
               {busy ? "Creating…" : "Create ticket (24h SLA)"}
@@ -248,7 +252,7 @@ export default function HelpdeskPage() {
               className="w-full"
               disabled={busy}
               onClick={() =>
-                act(() => api.patch(`/api/v2/helpdesk/tickets/${resolving.id}/resolve`, { resolution }))
+                act(() => api.patch(`/api/v2/helpdesk/tickets/${resolving.id}/resolve`, { resolution }), "Ticket resolved")
               }
             >
               Resolve

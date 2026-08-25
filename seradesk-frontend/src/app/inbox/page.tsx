@@ -12,8 +12,10 @@ import {
   Modal,
   StatusBadge,
   TextArea,
-  formatDate,
+  TimeAgo,
+  ListSkeleton,
 } from "@/components/ui";
+import { useToast } from "@/lib/toast";
 
 const CHANNELS = ["ACTION", "CC", "FYI"] as const;
 
@@ -32,6 +34,7 @@ export default function InboxPage() {
   const [target, setTarget] = useState("");
   const [directReports, setDirectReports] = useState<{ id: string; title: string }[]>([]);
   const [busy, setBusy] = useState(false);
+  const toast = useToast();
 
   const openReassign = async (deliveryId: string) => {
     setReassigning(deliveryId);
@@ -74,11 +77,12 @@ export default function InboxPage() {
     reload();
   }, [reload]);
 
-  const act = async (fn: () => Promise<unknown>) => {
+  const act = async (fn: () => Promise<unknown>, successMessage?: string) => {
     setBusy(true);
     setError(null);
     try {
       await fn();
+      if (successMessage) toast.success(successMessage);
       setResponding(null);
       setReassigning(null);
       setRemark("");
@@ -111,7 +115,7 @@ export default function InboxPage() {
       </div>
       <ErrorNote message={error} />
       <Card>
-        {items === null && <p className="py-6 text-center text-sm text-slate-400">Loading…</p>}
+        {items === null && <ListSkeleton rows={4} />}
         {items?.length === 0 && <EmptyState message={`No ${channel} deliveries.`} />}
         <ul className="divide-y divide-slate-100">
           {items?.map(({ delivery, letter }) => (
@@ -125,7 +129,7 @@ export default function InboxPage() {
                   {letter?.subject || delivery.letterId}
                 </Link>
                 <p className="text-xs text-slate-400">
-                  {letter?.referenceNumber ?? ""} · received {formatDate(delivery.createdAt)}
+                  {letter?.referenceNumber ?? ""} · received <TimeAgo iso={delivery.createdAt} />
                   {delivery.createdAtEthiopian && ` · ${delivery.createdAtEthiopian}`}
                 </p>
               </div>
@@ -169,11 +173,13 @@ export default function InboxPage() {
               className="w-full"
               disabled={busy}
               onClick={() =>
-                act(() =>
-                  api.post(`/api/v2/deliveries/${responding.id}/respond`, {
-                    decision: responding.decision,
-                    remark: remark || null,
-                  }),
+                act(
+                  () =>
+                    api.post(`/api/v2/deliveries/${responding.id}/respond`, {
+                      decision: responding.decision,
+                      remark: remark || null,
+                    }),
+                  responding.decision === "ACCEPTED" ? "Delivery accepted" : "Delivery rejected",
                 )
               }
             >
@@ -214,11 +220,13 @@ export default function InboxPage() {
               className="w-full"
               disabled={busy}
               onClick={() =>
-                act(() =>
-                  api.post(`/api/v2/deliveries/${reassigning}/reassign`, {
-                    toPositionId: target,
-                    remark: remark || null,
-                  }),
+                act(
+                  () =>
+                    api.post(`/api/v2/deliveries/${reassigning}/reassign`, {
+                      toPositionId: target,
+                      remark: remark || null,
+                    }),
+                  "Letter reassigned",
                 )
               }
             >
