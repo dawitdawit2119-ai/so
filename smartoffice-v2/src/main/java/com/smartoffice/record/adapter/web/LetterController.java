@@ -1,6 +1,7 @@
 package com.smartoffice.record.adapter.web;
 
 import com.smartoffice.record.application.ApprovalWorkflowService;
+import com.smartoffice.record.application.LetterPdfService;
 import com.smartoffice.record.application.LetterService;
 import com.smartoffice.record.domain.ApprovalAction;
 import com.smartoffice.record.domain.OfficialLetter;
@@ -26,10 +27,13 @@ public class LetterController {
 
     private final LetterService letterService;
     private final ApprovalWorkflowService workflowService;
+    private final LetterPdfService letterPdfService;
 
-    public LetterController(LetterService letterService, ApprovalWorkflowService workflowService) {
+    public LetterController(LetterService letterService, ApprovalWorkflowService workflowService,
+                            LetterPdfService letterPdfService) {
         this.letterService = letterService;
         this.workflowService = workflowService;
+        this.letterPdfService = letterPdfService;
     }
 
     public record CreateLetterRequest(@NotBlank String letterType, String subject, String body,
@@ -126,5 +130,13 @@ public class LetterController {
     @GetMapping("/{id}/history")
     public List<ActionResponse> history(@PathVariable String id) {
         return letterService.history(id).stream().map(ActionResponse::from).toList();
+    }
+
+    @GetMapping(value = "/{id}/pdf", produces = "application/pdf")
+    public org.springframework.http.ResponseEntity<byte[]> pdf(@PathVariable String id) {
+        byte[] bytes = letterPdfService.render(id);
+        return org.springframework.http.ResponseEntity.ok()
+                .header("Content-Disposition", "inline; filename=letter-" + id + ".pdf")
+                .body(bytes);
     }
 }

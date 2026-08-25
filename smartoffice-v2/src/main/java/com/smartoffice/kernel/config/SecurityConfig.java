@@ -31,6 +31,10 @@ public class SecurityConfig {
                 .exceptionHandling(handling ->
                         handling.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> auth
+                        // Public complaint intake and anonymous tracking.
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v2/complaints")
+                        .permitAll()
+                        .requestMatchers("/api/v2/complaints/track/**").permitAll()
                         .requestMatchers(
                                 "/api/v2/iam/auth/bootstrap",
                                 "/api/v2/iam/auth/login",
