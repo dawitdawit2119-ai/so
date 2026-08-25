@@ -1,9 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import dynamic from "next/dynamic";
-import { FileDown, FileText, Flame, Paintbrush, Paperclip, Pencil, Save, Send, Truck } from "lucide-react";
+import {
+  BadgeCheck,
+  EyeOff,
+  FileDown,
+  FileText,
+  Flame,
+  Lock,
+  Paintbrush,
+  Paperclip,
+  Pencil,
+  Save,
+  Send,
+  Truck,
+} from "lucide-react";
 import { AssetLibrary, type AssetInfo } from "@/components/canvas/AssetLibrary";
 import { PositionPicker } from "@/components/PositionPicker";
 import { useToast } from "@/lib/toast";
@@ -22,6 +36,7 @@ import {
   loadSession,
   type ActionResponse,
   type AttachmentResponse,
+  type DeliveryResponse,
   type LetterResponse,
 } from "@/lib/api";
 import {
@@ -41,6 +56,8 @@ export default function LetterDetailPage() {
   const [letter, setLetter] = useState<LetterResponse | null>(null);
   const [history, setHistory] = useState<ActionResponse[]>([]);
   const [attachments, setAttachments] = useState<AttachmentResponse[]>([]);
+  const [deliveries, setDeliveries] = useState<DeliveryResponse[]>([]);
+  const [recipientTitles, setRecipientTitles] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [dispatching, setDispatching] = useState(false);
   const [recipients, setRecipients] = useState<string[]>([]);
@@ -62,6 +79,26 @@ export default function LetterDetailPage() {
     api
       .get<AttachmentResponse[]>(`/api/v2/letters/${id}/attachments`)
       .then(setAttachments)
+      .catch(() => {});
+    api
+      .get<DeliveryResponse[]>(`/api/v2/deliveries/by-letter/${id}`)
+      .then(async (rows) => {
+        setDeliveries(rows);
+        const titles: Record<string, string> = {};
+        await Promise.all(
+          rows.map(async (row) => {
+            try {
+              const position = await api.get<{ title: string }>(
+                `/api/v2/identity/positions/${row.recipientPositionId}`,
+              );
+              titles[row.recipientPositionId] = position.title;
+            } catch {
+              titles[row.recipientPositionId] = row.recipientPositionId.slice(0, 8) + "…";
+            }
+          }),
+        );
+        setRecipientTitles(titles);
+      })
       .catch(() => {});
   }, [id]);
 
@@ -100,6 +137,12 @@ export default function LetterDetailPage() {
     });
 
   const markUrgent = () => act(() => api.patch(`/api/v2/letters/${id}/urgent`));
+
+  const markConfidential = () =>
+    act(() => api.patch(`/api/v2/letters/${id}/confidential`), "Marked confidential");
+
+  const lockLetter = () =>
+    act(() => api.patch(`/api/v2/letters/${id}/lock`), "Letter locked against edits");
 
   const dispatch = () =>
     act(async () => {
@@ -237,6 +280,24 @@ export default function LetterDetailPage() {
               </span>
             )}
             {letter.dispatchedAtEthiopian && <span>{letter.dispatchedAtEthiopian}</span>}
+            {letter.confidential && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
+                <EyeOff size={11} /> CONFIDENTIAL
+              </span>
+            )}
+            {letter.locked && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+                <Lock size={11} /> LOCKED
+              </span>
+            )}
+            {letter.status === "DISPATCHED" && (
+              <Link
+                href={`/verify?id=${letter.id}`}
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary-700 hover:underline"
+              >
+                <BadgeCheck size={13} /> Verify authenticity
+              </Link>
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -269,6 +330,16 @@ export default function LetterDetailPage() {
               <Flame size={15} className="text-rose-500" />
             </Button>
           )}
+          {!letter.confidential && (
+            <Button variant="ghost" onClick={markConfidential} disabled={busy} title="Mark confidential">
+              <EyeOff size={15} className="text-amber-600" />
+            </Button>
+          )}
+          {!letter.locked && letter.status === "DISPATCHED" && (
+            <Button variant="ghost" onClick={lockLetter} disabled={busy} title="Lock against edits">
+              <Lock size={15} className="text-slate-500" />
+            </Button>
+          )}
           {canDispatch && (
             <Button onClick={() => setDispatching(true)} disabled={busy}>
               <span className="flex items-center gap-1.5">
@@ -285,6 +356,35 @@ export default function LetterDetailPage() {
           {letter.body || "(empty)"}
         </p>
       </Card>
+
+      {deliveries.length > 0 && (
+        <Card title="Recipients & delivery status">
+          <ul className="divide-y divide-slate-100">
+            {deliveries.map((delivery) => (
+              <li key={delivery.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
+                <span className="flex items-center gap-2">
+                  <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+                    {delivery.channel}
+                  </span>
+                  <Link
+                    href={`/identity/positions/${delivery.recipientPositionId}`}
+                    className="font-medium text-ink hover:text-primary-700 hover:underline"
+                  >
+                    {recipientTitles[delivery.recipientPositionId] ?? "…"}
+                  </Link>
+                  {delivery.remark && (
+                    <span className="text-xs text-slate-400">“{delivery.remark}”</span>
+                  )}
+                </span>
+                <span className="flex items-center gap-3">
+                  <span className="text-xs text-slate-400">{formatDate(delivery.respondedAt ?? delivery.createdAt)}</span>
+                  <StatusBadge status={delivery.status} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {customizing && (
         <Card

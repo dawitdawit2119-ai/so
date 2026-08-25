@@ -11,6 +11,7 @@ export interface SessionState {
   token: string;
   tenantId: string;
   employeeId: string;
+  sessionId?: string;
   actorId?: string;
   actorLabel?: string;
 }
@@ -276,4 +277,49 @@ export interface LoginResponse {
   sessionId: string;
   employeeId: string;
   expiresAt: string;
+}
+
+export interface SessionResponse {
+  id: string;
+  status: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface RoleAssignmentResponse {
+  id: string;
+  roleId: string;
+  subjectType: string;
+  subjectId: string;
+}
+
+export interface MeResponse {
+  actorId: string;
+  employeeId: string;
+  positionId: string;
+  departmentId: string;
+  delegated: boolean;
+}
+
+export interface VerificationResponse {
+  letterId: string;
+  referenceNumber: string | null;
+  status: string;
+  dispatchedAtEthiopian: string | null;
+  authentic: boolean;
+  qrPngDataUri: string;
+}
+
+export interface FieldDefinition {
+  name: string;
+  type: string;
+  required: boolean;
+  options: string[] | null;
+  defaultValue: unknown;
+}
+
+export interface EntitySchemaResponse {
+  tenantId: string;
+  entityName: string;
+  fields: FieldDefinition[];
 }

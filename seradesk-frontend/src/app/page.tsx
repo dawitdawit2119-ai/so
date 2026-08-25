@@ -8,6 +8,7 @@ import {
   CheckSquare,
   Inbox,
   LayoutTemplate,
+  LineChart,
   Mail,
   PenSquare,
   UsersRound,
@@ -71,7 +72,9 @@ export default function DashboardPage() {
     { href: "/letters?compose=1", label: "Write a letter", icon: PenSquare },
     { href: "/templates", label: "Design a template", icon: LayoutTemplate },
     { href: "/delegations", label: "Delegate my position", icon: UsersRound },
-    { href: "/identity", label: "Manage people", icon: Building2 },
+    { href: "/people", label: "Manage people", icon: UsersRound },
+    { href: "/directory", label: "Browse the org chart", icon: Building2 },
+    { href: "/insights", label: "View insights", icon: LineChart },
   ];
 
   return (

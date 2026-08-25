@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
   api,
   ApiError,
@@ -98,7 +99,12 @@ function Organizations({ onError }: { onError: (m: string | null) => void }) {
       <ul className="divide-y divide-slate-100">
         {rows.map((row) => (
           <li key={row.id} className="flex items-center justify-between py-2.5 text-sm">
-            <span className="font-medium text-slate-700">{row.name}</span>
+            <Link
+              href={`/identity/organizations/${row.id}`}
+              className="font-medium text-ink hover:text-primary-700 hover:underline"
+            >
+              {row.name}
+            </Link>
             <span className="flex items-center gap-3">
               <code className="text-xs text-slate-400">{row.id}</code>
               <StatusBadge status={row.status} />
@@ -212,8 +218,13 @@ function Departments({ onError }: { onError: (m: string | null) => void }) {
       <ul className="divide-y divide-slate-100">
         {rows.map((row) => (
           <li key={row.id} className="flex items-center justify-between py-2.5 text-sm">
-            <span className="font-medium text-slate-700">
-              {row.name}
+            <span className="font-medium text-ink">
+              <Link
+                href={`/identity/departments/${row.id}`}
+                className="hover:text-primary-700 hover:underline"
+              >
+                {row.name}
+              </Link>
               {typeof row.attributes.referenceNumberPrefix === "string" && (
                 <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-500">
                   {row.attributes.referenceNumberPrefix}
@@ -278,7 +289,12 @@ function Positions({ onError }: { onError: (m: string | null) => void }) {
       <ul className="divide-y divide-slate-100">
         {rows.map((row) => (
           <li key={row.id} className="flex items-center justify-between py-2.5 text-sm">
-            <span className="font-medium text-slate-700">{row.title}</span>
+            <Link
+              href={`/identity/positions/${row.id}`}
+              className="font-medium text-ink hover:text-primary-700 hover:underline"
+            >
+              {row.title}
+            </Link>
             <span className="flex items-center gap-3 text-xs text-slate-400">
               <code>{row.id}</code>
               {row.reportsToPositionId && <span>↑ {row.reportsToPositionId.slice(0, 8)}…</span>}

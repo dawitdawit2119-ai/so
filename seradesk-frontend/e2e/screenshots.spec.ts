@@ -74,6 +74,13 @@ test("capture screens", async ({ page }) => {
     ["/delegations", "09-delegations"],
     ["/templates", "10-templates"],
     ["/notifications", "11-notifications"],
+    ["/insights", "12-insights"],
+    ["/directory", "13-directory"],
+    ["/people", "14-people"],
+    ["/roles", "15-roles"],
+    ["/security", "16-security"],
+    ["/settings/fields", "17-fields"],
+    ["/verify", "18-verify"],
   ] as const) {
     await page.goto(route);
     await page.waitForTimeout(600);

@@ -59,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         token: result.token,
         tenantId,
         employeeId: result.employeeId,
+        sessionId: result.sessionId,
       };
       saveSession(next);
       setSession(next);

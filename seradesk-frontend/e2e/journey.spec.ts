@@ -189,3 +189,38 @@ test("admin designs a letter template on the canvas", async ({ page }) => {
   await expect(page.getByRole("button", { name: /Save layout/ })).toBeVisible();
   await expect(page.locator("text=Request failed")).toHaveCount(0);
 });
+
+test("the expanded workspace pages are functional", async ({ page }) => {
+  await login(page, users.admin.email, users.admin.label);
+
+  // Insights computes live figures from the API.
+  await page.goto("/insights");
+  await expect(page.getByText("Letters authored")).toBeVisible();
+  await expect(page.getByText("Weekly letter volume", { exact: false })).toBeVisible();
+
+  // Directory renders the reporting tree (expert nests under director).
+  await page.goto("/directory");
+  await expect(page.getByRole("link", { name: users.director.label })).toBeVisible();
+  await expect(page.getByRole("link", { name: users.expert.label })).toBeVisible();
+
+  // People directory drills into a live profile with assignments.
+  await page.goto("/people");
+  await page.getByRole("link", { name: /E2E Expert/ }).click();
+  await expect(page).toHaveURL(/\/people\/[0-9a-f-]{36}/);
+  await expect(page.getByText("Position assignments")).toBeVisible();
+  await expect(page.getByRole("link", { name: users.expert.label })).toBeVisible();
+
+  // Roles console shows the E2E role with its permission chip.
+  await page.goto("/roles");
+  await page.getByRole("button", { name: /E2E Records Officer/ }).click();
+  await expect(page.getByText("letters.dispatch")).toBeVisible();
+
+  // Security lists this very session as the current device.
+  await page.goto("/security");
+  await expect(page.getByText("THIS DEVICE")).toBeVisible();
+
+  // Verification proves the dispatched letter is authentic.
+  const letterId = letterUrl.split("/").pop()!;
+  await page.goto(`/verify?id=${letterId}`);
+  await expect(page.getByText("Authentic dispatched letter")).toBeVisible();
+});

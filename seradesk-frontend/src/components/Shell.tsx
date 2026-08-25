@@ -7,25 +7,62 @@ import {
   Bell,
   Building2,
   CheckSquare,
+  FileSearch,
   Home,
   Inbox,
   LayoutTemplate,
+  LineChart,
   LogOut,
   Mail,
+  Network,
+  Search,
+  ShieldCheck,
+  SlidersHorizontal,
   UsersRound,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/lib/toast";
 import { API_BASE, api, loadSession } from "@/lib/api";
+import { CommandPalette } from "@/components/CommandPalette";
 
-const NAV = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/letters", label: "Letters", icon: Mail },
-  { href: "/approvals", label: "Approvals", icon: CheckSquare },
-  { href: "/inbox", label: "Inbox", icon: Inbox },
-  { href: "/templates", label: "Templates", icon: LayoutTemplate },
-  { href: "/delegations", label: "Delegations", icon: UsersRound },
-  { href: "/identity", label: "Identity", icon: Building2 },
+const NAV_GROUPS: {
+  label: string | null;
+  items: { href: string; label: string; icon: typeof Home }[];
+}[] = [
+  {
+    label: null,
+    items: [
+      { href: "/", label: "Home", icon: Home },
+      { href: "/insights", label: "Insights", icon: LineChart },
+    ],
+  },
+  {
+    label: "Correspondence",
+    items: [
+      { href: "/letters", label: "Letters", icon: Mail },
+      { href: "/approvals", label: "Approvals", icon: CheckSquare },
+      { href: "/inbox", label: "Inbox", icon: Inbox },
+      { href: "/templates", label: "Templates", icon: LayoutTemplate },
+      { href: "/verify", label: "Verify", icon: FileSearch },
+    ],
+  },
+  {
+    label: "Organization",
+    items: [
+      { href: "/directory", label: "Directory", icon: Network },
+      { href: "/people", label: "People", icon: UsersRound },
+      { href: "/delegations", label: "Delegations", icon: UsersRound },
+      { href: "/identity", label: "Structure", icon: Building2 },
+    ],
+  },
+  {
+    label: "Administration",
+    items: [
+      { href: "/roles", label: "Roles", icon: ShieldCheck },
+      { href: "/settings/fields", label: "Fields", icon: SlidersHorizontal },
+      { href: "/security", label: "Security", icon: ShieldCheck },
+    ],
+  },
 ];
 
 const PUBLIC_ROUTES = ["/login"];
@@ -51,6 +88,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [unread, setUnread] = useState(0);
   const [approvalsCount, setApprovalsCount] = useState(0);
   const [inboxCount, setInboxCount] = useState(0);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   const isPublic = PUBLIC_ROUTES.some((route) => pathname.startsWith(route));
 
@@ -62,6 +100,18 @@ export function Shell({ children }: { children: ReactNode }) {
       router.replace("/select-position");
     }
   }, [ready, session, isPublic, pathname, router]);
+
+  // Global Ctrl/Cmd+K opens the command palette.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     if (!session?.actorId) return;
@@ -136,7 +186,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen bg-surface">
       {/* Dark sidebar */}
       <aside className="fixed inset-y-0 left-0 flex w-60 flex-col bg-sidebar">
-        <Link href="/" className="flex items-center gap-2.5 px-5 pb-6 pt-6">
+        <Link href="/" className="flex items-center gap-2.5 px-5 pb-4 pt-5">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary-400 to-primary-600 text-sm font-bold text-white shadow-glow">
             S
           </span>
@@ -144,34 +194,55 @@ export function Shell({ children }: { children: ReactNode }) {
             Sera<span className="font-normal text-slate-400">Desk</span>
           </span>
         </Link>
-        <nav className="flex-1 space-y-0.5 px-3">
-          {NAV.map(({ href, label, icon: Icon }) => {
-            const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-            const badge =
-              href === "/approvals" ? approvalsCount : href === "/inbox" ? inboxCount : 0;
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`group relative flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition-colors ${
-                  active
-                    ? "bg-white/[0.08] text-white"
-                    : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
-                }`}
-              >
-                {active && (
-                  <span className="absolute -left-3 h-5 w-1 rounded-r-full bg-primary-400" />
-                )}
-                <Icon size={16} className={active ? "text-primary-400" : ""} />
-                <span className="flex-1">{label}</span>
-                {badge > 0 && (
-                  <span className="rounded-md bg-primary-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-primary-300">
-                    {badge}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
+        <button
+          onClick={() => setPaletteOpen(true)}
+          className="mx-3 mb-2 flex h-8 items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 text-xs text-slate-400 transition-colors hover:bg-white/[0.07] hover:text-slate-300"
+        >
+          <Search size={13} />
+          <span className="flex-1 text-left">Search…</span>
+          <kbd className="rounded border border-white/10 px-1 text-[9px] font-semibold text-slate-500">
+            Ctrl K
+          </kbd>
+        </button>
+        <nav className="flex-1 overflow-y-auto px-3 pb-2">
+          {NAV_GROUPS.map((group, groupIndex) => (
+            <div key={groupIndex} className="mb-1">
+              {group.label && (
+                <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                  {group.label}
+                </p>
+              )}
+              <div className="space-y-0.5">
+                {group.items.map(({ href, label, icon: Icon }) => {
+                  const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+                  const badge =
+                    href === "/approvals" ? approvalsCount : href === "/inbox" ? inboxCount : 0;
+                  return (
+                    <Link
+                      key={href}
+                      href={href}
+                      className={`group relative flex h-8 items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition-colors ${
+                        active
+                          ? "bg-white/[0.08] text-white"
+                          : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
+                      }`}
+                    >
+                      {active && (
+                        <span className="absolute -left-3 h-4 w-1 rounded-r-full bg-primary-400" />
+                      )}
+                      <Icon size={15} className={active ? "text-primary-400" : ""} />
+                      <span className="flex-1">{label}</span>
+                      {badge > 0 && (
+                        <span className="rounded-md bg-primary-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-primary-300">
+                          {badge}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
         <div className="border-t border-white/[0.06] p-3">
           <Link
@@ -217,6 +288,8 @@ export function Shell({ children }: { children: ReactNode }) {
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-8 py-8">{children}</main>
       </div>
+
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 }
