@@ -1,8 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { FileText, Paperclip, Send, Truck } from "lucide-react";
+import dynamic from "next/dynamic";
+import { FileDown, FileText, Paintbrush, Paperclip, Save, Send, Truck } from "lucide-react";
+import { AssetLibrary, type AssetInfo } from "@/components/canvas/AssetLibrary";
+import type { CanvasEditorHandle } from "@/components/canvas/CanvasEditor";
+import { PAGE_WIDTH, newId, parseLayout, type CanvasElement } from "@/components/canvas/types";
+import { downloadDataUrl, exportPdfFromImages, snapshotElement } from "@/lib/exporters";
+
+const CanvasEditor = dynamic(
+  () => import("@/components/canvas/CanvasEditor").then((m) => m.CanvasEditor),
+  { ssr: false, loading: () => <p className="p-8 text-sm text-slate-400">Loading canvas…</p> },
+);
 import {
   API_BASE,
   api,
@@ -33,6 +43,11 @@ export default function LetterDetailPage() {
   const [recipients, setRecipients] = useState("");
   const [cc, setCc] = useState("");
   const [busy, setBusy] = useState(false);
+  const [customizing, setCustomizing] = useState(false);
+  const [overlay, setOverlay] = useState<CanvasElement[]>([]);
+  const [backdrop, setBackdrop] = useState<CanvasElement[]>([]);
+  const overlayEditorRef = useRef<CanvasEditorHandle>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
 
   const reload = useCallback(() => {
     api.get<LetterResponse>(`/api/v2/letters/${id}`).then(setLetter).catch(showError);
@@ -98,6 +113,64 @@ export default function LetterDetailPage() {
     }
   };
 
+  const openCustomize = async () => {
+    if (!letter) return;
+    const rawOverlay = letter.attributes?.canvasOverlay;
+    setOverlay(Array.isArray(rawOverlay) ? (rawOverlay as CanvasElement[]) : []);
+    try {
+      const template = await api.get<{ layout: string } | null>(
+        `/api/v2/letter-templates/effective?departmentId=${letter.departmentId}`,
+      );
+      setBackdrop(template ? parseLayout(template.layout).elements : []);
+    } catch {
+      setBackdrop([]);
+    }
+    setCustomizing(true);
+  };
+
+  const saveOverlay = () =>
+    act(async () => {
+      await api.put(`/api/v2/letters/${id}/attributes`, {
+        ...(letter?.attributes ?? {}),
+        canvasOverlay: overlay,
+      });
+    });
+
+  const placeAsset = (asset: AssetInfo) => {
+    if (!asset.downloadUrl) return;
+    setOverlay((prev) => [
+      ...prev,
+      {
+        id: newId(),
+        type: "image",
+        x: PAGE_WIDTH / 2 - 75,
+        y: 600,
+        rotation: 0,
+        width: 150,
+        height: 90,
+        assetId: asset.id,
+        src: asset.downloadUrl!,
+      },
+    ]);
+  };
+
+  const exportCustomPdf = async () => {
+    if (!previewRef.current) return;
+    setBusy(true);
+    try {
+      const base = await snapshotElement(previewRef.current);
+      const overlayPng = overlayEditorRef.current?.toDataURL(3);
+      await exportPdfFromImages(
+        overlayPng ? [base, overlayPng] : [base],
+        `letter-${letter?.referenceNumber ?? id}.pdf`,
+      );
+    } catch {
+      setError("Export failed — an image may block cross-origin rendering");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const openPdf = async () => {
     const session = loadSession();
     if (!session) return;
@@ -141,6 +214,11 @@ export default function LetterDetailPage() {
               <FileText size={15} /> PDF
             </span>
           </Button>
+          <Button variant="secondary" onClick={openCustomize}>
+            <span className="flex items-center gap-1.5">
+              <Paintbrush size={15} /> Customize
+            </span>
+          </Button>
           {canSubmit && (
             <Button onClick={submit} disabled={busy}>
               <span className="flex items-center gap-1.5">
@@ -164,6 +242,57 @@ export default function LetterDetailPage() {
           {letter.body || "(empty)"}
         </p>
       </Card>
+
+      {customizing && (
+        <Card
+          title="Customize layout (signatures, seals, stamps placed on this letter)"
+          actions={
+            <>
+              <Button onClick={saveOverlay} disabled={busy}>
+                <span className="flex items-center gap-1.5">
+                  <Save size={14} /> Save
+                </span>
+              </Button>
+              <Button variant="secondary" onClick={exportCustomPdf} disabled={busy}>
+                <span className="flex items-center gap-1.5">
+                  <FileDown size={14} /> Export PDF
+                </span>
+              </Button>
+              <Button variant="ghost" onClick={() => setCustomizing(false)}>
+                Close
+              </Button>
+            </>
+          }
+        >
+          <div className="flex gap-4">
+            <CanvasEditor
+              ref={overlayEditorRef}
+              elements={overlay}
+              onChange={setOverlay}
+              backdrop={backdrop}
+              background="transparent"
+              scale={0.75}
+            />
+            <aside className="w-52 shrink-0">
+              <AssetLibrary onPick={placeAsset} />
+            </aside>
+          </div>
+        </Card>
+      )}
+
+      {/* Offscreen letter spread used by html2canvas for the custom PDF export. */}
+      <div
+        ref={previewRef}
+        style={{ position: "fixed", left: -9999, top: 0, width: 595, height: 842 }}
+        className="bg-white p-10 text-slate-900"
+      >
+        <div className="flex justify-between border-b border-slate-800 pb-3 text-xs">
+          <span className="font-bold">{letter.referenceNumber ?? ""}</span>
+          <span>{letter.dispatchedAtEthiopian ?? ""}</span>
+        </div>
+        <h2 className="mt-8 text-center text-base font-bold">{letter.subject}</h2>
+        <p className="mt-6 whitespace-pre-wrap text-sm leading-6">{letter.body}</p>
+      </div>
 
       <Card
         title="Attachments"
