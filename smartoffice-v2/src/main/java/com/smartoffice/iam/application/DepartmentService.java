@@ -22,18 +22,28 @@ public class DepartmentService {
     private final OrganizationRepositoryPort organizations;
     private final DepartmentHierarchyPort hierarchy;
     private final SchemaRegistry schemaRegistry;
+    private final com.smartoffice.iam.AccessControlApi accessControl;
 
     public DepartmentService(DepartmentRepositoryPort departments, OrganizationRepositoryPort organizations,
-                             DepartmentHierarchyPort hierarchy, SchemaRegistry schemaRegistry) {
+                             DepartmentHierarchyPort hierarchy, SchemaRegistry schemaRegistry,
+                             com.smartoffice.iam.AccessControlApi accessControl) {
         this.departments = departments;
         this.organizations = organizations;
         this.hierarchy = hierarchy;
         this.schemaRegistry = schemaRegistry;
+        this.accessControl = accessControl;
+    }
+
+    private void requireManage() {
+        var context = RequestContextHolder.required();
+        accessControl.requirePermission(context.userId(), context.employeePositionId(),
+                OrganizationService.PERMISSION_MANAGE_STRUCTURE);
     }
 
     @Transactional
     public Department create(String organizationId, String parentDepartmentId, String name,
                              Map<String, Object> attributes) {
+        requireManage();
         String tenantId = RequestContextHolder.required().tenantId();
         organizations.findById(tenantId, organizationId)
                 .orElseThrow(() -> NotFoundException.of("organization", organizationId));
@@ -69,6 +79,7 @@ public class DepartmentService {
 
     @Transactional
     public Department updateAttributes(String id, Map<String, Object> attributes) {
+        requireManage();
         String tenantId = RequestContextHolder.required().tenantId();
         Department department = get(id);
         department.updateAttributes(schemaRegistry.validated(tenantId, SCHEMA_ENTITY, attributes));

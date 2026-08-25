@@ -20,17 +20,27 @@ public class PositionService {
     private final PositionRepositoryPort positions;
     private final DepartmentRepositoryPort departments;
     private final SchemaRegistry schemaRegistry;
+    private final com.smartoffice.iam.AccessControlApi accessControl;
 
     public PositionService(PositionRepositoryPort positions, DepartmentRepositoryPort departments,
-                           SchemaRegistry schemaRegistry) {
+                           SchemaRegistry schemaRegistry,
+                           com.smartoffice.iam.AccessControlApi accessControl) {
         this.positions = positions;
         this.departments = departments;
         this.schemaRegistry = schemaRegistry;
+        this.accessControl = accessControl;
+    }
+
+    private void requireManage() {
+        var context = RequestContextHolder.required();
+        accessControl.requirePermission(context.userId(), context.employeePositionId(),
+                OrganizationService.PERMISSION_MANAGE_STRUCTURE);
     }
 
     @Transactional
     public Position create(String departmentId, String reportsToPositionId, String title,
                            Map<String, Object> attributes) {
+        requireManage();
         String tenantId = RequestContextHolder.required().tenantId();
         departments.findById(tenantId, departmentId)
                 .orElseThrow(() -> NotFoundException.of("department", departmentId));
@@ -60,6 +70,7 @@ public class PositionService {
 
     @Transactional
     public Position changeReportsTo(String positionId, String newReportsToPositionId) {
+        requireManage();
         String tenantId = RequestContextHolder.required().tenantId();
         Position position = get(positionId);
         if (newReportsToPositionId != null) {
@@ -72,6 +83,7 @@ public class PositionService {
 
     @Transactional
     public Position updateAttributes(String id, Map<String, Object> attributes) {
+        requireManage();
         String tenantId = RequestContextHolder.required().tenantId();
         Position position = get(id);
         position.updateAttributes(schemaRegistry.validated(tenantId, SCHEMA_ENTITY, attributes));

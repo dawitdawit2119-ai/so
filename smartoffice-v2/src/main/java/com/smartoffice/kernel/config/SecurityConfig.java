@@ -34,6 +34,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/v2/iam/auth/bootstrap",
                                 "/api/v2/iam/auth/login",
+                                "/api/v2/letters/verify/**",
                                 "/actuator/health/**",
                                 "/swagger-ui/**", "/swagger-ui.html", "/api-docs/**", "/v3/api-docs/**",
                                 "/ws/**")

@@ -1,5 +1,6 @@
 package com.smartoffice.record.application;
 
+import com.smartoffice.iam.AccessControlApi;
 import com.smartoffice.iam.ActorView;
 import com.smartoffice.iam.DepartmentView;
 import com.smartoffice.iam.IamHierarchyApi;
@@ -40,6 +41,8 @@ import java.util.List;
 @Service
 public class ApprovalWorkflowService {
 
+    public static final String PERMISSION_DISPATCH = "letters.dispatch";
+
     private static final ZoneId ADDIS_ABABA = ZoneId.of("Africa/Addis_Ababa");
 
     private final OfficialLetterRepositoryPort letters;
@@ -47,19 +50,22 @@ public class ApprovalWorkflowService {
     private final ApprovalActionRepositoryPort actions;
     private final ReferenceNumberPort referenceNumbers;
     private final IamHierarchyApi iam;
+    private final AccessControlApi accessControl;
     private final LetterService letterService;
     private final DeliveryService deliveryService;
     private final TransactionalOutboxPublisher outbox;
 
     public ApprovalWorkflowService(OfficialLetterRepositoryPort letters, ApprovalFlowRepositoryPort flows,
                                    ApprovalActionRepositoryPort actions, ReferenceNumberPort referenceNumbers,
-                                   IamHierarchyApi iam, LetterService letterService,
-                                   DeliveryService deliveryService, TransactionalOutboxPublisher outbox) {
+                                   IamHierarchyApi iam, AccessControlApi accessControl,
+                                   LetterService letterService, DeliveryService deliveryService,
+                                   TransactionalOutboxPublisher outbox) {
         this.letters = letters;
         this.flows = flows;
         this.actions = actions;
         this.referenceNumbers = referenceNumbers;
         this.iam = iam;
+        this.accessControl = accessControl;
         this.letterService = letterService;
         this.deliveryService = deliveryService;
         this.outbox = outbox;
@@ -127,6 +133,8 @@ public class ApprovalWorkflowService {
                                    List<String> ccPositionIds) {
         RequestContext context = RequestContextHolder.required();
         letterService.requireActor(context);
+        accessControl.requirePermission(context.userId(), context.employeePositionId(),
+                PERMISSION_DISPATCH);
         OfficialLetter letter = letterService.get(letterId);
 
         DepartmentView department = iam.findDepartment(letter.departmentId())

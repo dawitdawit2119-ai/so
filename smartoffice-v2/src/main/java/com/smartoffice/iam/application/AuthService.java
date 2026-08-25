@@ -1,13 +1,18 @@
 package com.smartoffice.iam.application;
 
+import com.smartoffice.iam.AccessControlApi;
 import com.smartoffice.iam.application.port.DepartmentRepositoryPort;
 import com.smartoffice.iam.application.port.EmployeeRepositoryPort;
 import com.smartoffice.iam.application.port.OrganizationRepositoryPort;
 import com.smartoffice.iam.application.port.PasswordHasherPort;
 import com.smartoffice.iam.application.port.PositionAssignmentRepositoryPort;
+import com.smartoffice.iam.application.port.RoleAssignmentRepositoryPort;
+import com.smartoffice.iam.application.port.RoleRepositoryPort;
 import com.smartoffice.iam.application.port.SessionRepositoryPort;
 import com.smartoffice.iam.application.port.UserAccountRepositoryPort;
 import com.smartoffice.iam.domain.Employee;
+import com.smartoffice.iam.domain.Role;
+import com.smartoffice.iam.domain.RoleAssignment;
 import com.smartoffice.iam.domain.Session;
 import com.smartoffice.iam.domain.UserAccount;
 import com.smartoffice.kernel.context.RequestContextHolder;
@@ -36,6 +41,9 @@ import java.util.List;
 @Service
 public class AuthService {
 
+    public static final String PERMISSION_MANAGE_ACCOUNTS = "iam.accounts.manage";
+    private static final String ADMINISTRATOR_ROLE = "Administrator";
+
     private static final Duration SESSION_TTL = Duration.ofHours(12);
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -45,18 +53,25 @@ public class AuthService {
     private final PositionAssignmentRepositoryPort assignments;
     private final DepartmentRepositoryPort departments;
     private final OrganizationRepositoryPort organizations;
+    private final RoleRepositoryPort roles;
+    private final RoleAssignmentRepositoryPort roleAssignments;
+    private final AccessControlApi accessControl;
     private final PasswordHasherPort passwordHasher;
 
     public AuthService(UserAccountRepositoryPort accounts, SessionRepositoryPort sessions,
                        EmployeeRepositoryPort employees, PositionAssignmentRepositoryPort assignments,
                        DepartmentRepositoryPort departments, OrganizationRepositoryPort organizations,
-                       PasswordHasherPort passwordHasher) {
+                       RoleRepositoryPort roles, RoleAssignmentRepositoryPort roleAssignments,
+                       AccessControlApi accessControl, PasswordHasherPort passwordHasher) {
         this.accounts = accounts;
         this.sessions = sessions;
         this.employees = employees;
         this.assignments = assignments;
         this.departments = departments;
         this.organizations = organizations;
+        this.roles = roles;
+        this.roleAssignments = roleAssignments;
+        this.accessControl = accessControl;
         this.passwordHasher = passwordHasher;
     }
 
@@ -80,12 +95,24 @@ public class AuthService {
                     "Password must be at least 8 characters");
         }
         Employee admin = employees.save(Employee.create(tenantId, displayName, null));
+
+        // The first account gets the Administrator role (wildcard permission) so
+        // it can build the rest of the tenant.
+        Role adminRole = roles.findByName(tenantId, ADMINISTRATOR_ROLE)
+                .orElseGet(() -> roles.save(Role.create(tenantId, ADMINISTRATOR_ROLE,
+                        java.util.Set.of(Role.WILDCARD))));
+        roleAssignments.save(RoleAssignment.of(tenantId, adminRole.id(),
+                RoleAssignment.SUBJECT_EMPLOYEE, admin.id()));
+
         return accounts.save(UserAccount.create(tenantId, admin.id(), email, passwordHasher.hash(password)));
     }
 
     @Transactional
     public UserAccount register(String employeeId, String email, String password) {
-        String tenantId = RequestContextHolder.required().tenantId();
+        var context = RequestContextHolder.required();
+        String tenantId = context.tenantId();
+        accessControl.requirePermission(context.userId(), context.employeePositionId(),
+                PERMISSION_MANAGE_ACCOUNTS);
         if (password == null || password.length() < 8) {
             throw new InvalidRequestException("password_too_short",
                     "Password must be at least 8 characters");

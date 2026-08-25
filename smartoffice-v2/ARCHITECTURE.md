@@ -105,6 +105,31 @@ Dispatch fans a letter out to recipient positions (`recipientPositionIds` = ACTI
 requires a remark), or **reassign to a direct report only** — correspondence flows down the
 reporting line, forming a delivery tree.
 
+## Roles & permissions
+
+Permission keys are open dotted strings (`letters.dispatch`, `iam.structure.manage`) — new
+capabilities are data, never code. A `Role` holds a set of keys (`*` = everything, `letters.*`
+= the prefix) and is assigned to a **POSITION** (inherited by holders and active delegates) or
+an **EMPLOYEE**. The effective set is the union of both. Other contexts check through the
+published `AccessControlApi` (`requirePermission` → 403 `permission_required`).
+Bootstrap creates an `Administrator` role with `*` for the first account. Guarded so far:
+structure management, employee management, account registration, role management, and letter
+dispatch.
+
+## Attachments, QR verification, notifications
+
+- **Attachments**: bytes go client ↔ MinIO directly via presigned URLs
+  (`kernel.storage.StorageProviderPort`); the platform stores metadata only. An attachment is
+  `PENDING_UPLOAD` until confirmation, and confirmation is validated against the store — no
+  phantom files.
+- **Verification**: `GET /api/v2/letters/verify/{id}` is public (it's what the printed QR
+  points at) and returns reference number/status/dispatch date plus a real scannable QR PNG
+  (ZXing) — never letter content.
+- **Notifications**: the Notification context consumes the platform event stream from RabbitMQ
+  (`record.#`, `iam.#` bound to `smartoffice.events`), persists per-position notifications, and
+  pushes them over STOMP to `/topic/tenant/{tenantId}`. Contexts stay decoupled — Record never
+  calls Notification; it publishes facts.
+
 ## Escalation SLA worker
 
 `EscalationService` scans active approval flows on a schedule

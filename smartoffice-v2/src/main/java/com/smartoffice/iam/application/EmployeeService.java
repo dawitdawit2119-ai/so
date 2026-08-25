@@ -22,25 +22,36 @@ import java.util.Map;
 public class EmployeeService {
 
     public static final String SCHEMA_ENTITY = "employee";
+    public static final String PERMISSION_MANAGE_EMPLOYEES = "iam.employees.manage";
 
     private final EmployeeRepositoryPort employees;
     private final PositionRepositoryPort positions;
     private final PositionAssignmentRepositoryPort assignments;
     private final SchemaRegistry schemaRegistry;
+    private final com.smartoffice.iam.AccessControlApi accessControl;
     private final TransactionalOutboxPublisher outbox;
 
     public EmployeeService(EmployeeRepositoryPort employees, PositionRepositoryPort positions,
                            PositionAssignmentRepositoryPort assignments, SchemaRegistry schemaRegistry,
+                           com.smartoffice.iam.AccessControlApi accessControl,
                            TransactionalOutboxPublisher outbox) {
         this.employees = employees;
         this.positions = positions;
         this.assignments = assignments;
         this.schemaRegistry = schemaRegistry;
+        this.accessControl = accessControl;
         this.outbox = outbox;
+    }
+
+    private void requireManage() {
+        var context = RequestContextHolder.required();
+        accessControl.requirePermission(context.userId(), context.employeePositionId(),
+                PERMISSION_MANAGE_EMPLOYEES);
     }
 
     @Transactional
     public Employee create(String displayName, Map<String, Object> attributes) {
+        requireManage();
         String tenantId = RequestContextHolder.required().tenantId();
         Map<String, Object> validated = schemaRegistry.validated(tenantId, SCHEMA_ENTITY, attributes);
         Object email = validated.get(Employee.ATTR_EMAIL);
@@ -64,6 +75,7 @@ public class EmployeeService {
 
     @Transactional
     public Employee updateAttributes(String id, Map<String, Object> attributes) {
+        requireManage();
         String tenantId = RequestContextHolder.required().tenantId();
         Employee employee = get(id);
         employee.updateAttributes(schemaRegistry.validated(tenantId, SCHEMA_ENTITY, attributes));
@@ -72,6 +84,7 @@ public class EmployeeService {
 
     @Transactional
     public Employee activate(String id) {
+        requireManage();
         Employee employee = get(id);
         employee.activate();
         return employees.save(employee);
@@ -79,6 +92,7 @@ public class EmployeeService {
 
     @Transactional
     public Employee deactivate(String id) {
+        requireManage();
         Employee employee = get(id);
         employee.deactivate();
         return employees.save(employee);
@@ -87,6 +101,7 @@ public class EmployeeService {
     /** Assign an employee to a position; the resulting assignment is the platform's actor identity. */
     @Transactional
     public PositionAssignment assignToPosition(String employeeId, String positionId) {
+        requireManage();
         String tenantId = RequestContextHolder.required().tenantId();
         Employee employee = get(employeeId);
         Position position = positions.findById(tenantId, positionId)

@@ -19,20 +19,31 @@ public class OrganizationService {
 
     /** Entity name organizations' dynamic attributes are declared under in the schema engine. */
     public static final String SCHEMA_ENTITY = "organization";
+    public static final String PERMISSION_MANAGE_STRUCTURE = "iam.structure.manage";
 
     private final OrganizationRepositoryPort organizations;
     private final SchemaRegistry schemaRegistry;
+    private final com.smartoffice.iam.AccessControlApi accessControl;
     private final TransactionalOutboxPublisher outbox;
 
     public OrganizationService(OrganizationRepositoryPort organizations, SchemaRegistry schemaRegistry,
+                               com.smartoffice.iam.AccessControlApi accessControl,
                                TransactionalOutboxPublisher outbox) {
         this.organizations = organizations;
         this.schemaRegistry = schemaRegistry;
+        this.accessControl = accessControl;
         this.outbox = outbox;
+    }
+
+    private void requireManage() {
+        var context = RequestContextHolder.required();
+        accessControl.requirePermission(context.userId(), context.employeePositionId(),
+                PERMISSION_MANAGE_STRUCTURE);
     }
 
     @Transactional
     public Organization create(String name, Map<String, Object> attributes) {
+        requireManage();
         String tenantId = RequestContextHolder.required().tenantId();
         if (organizations.existsByName(tenantId, name)) {
             throw new ConflictException("organization_name_already_exists",
@@ -56,6 +67,7 @@ public class OrganizationService {
 
     @Transactional
     public Organization updateAttributes(String id, Map<String, Object> attributes) {
+        requireManage();
         String tenantId = RequestContextHolder.required().tenantId();
         Organization organization = get(id);
         organization.updateAttributes(schemaRegistry.validated(tenantId, SCHEMA_ENTITY, attributes));
@@ -64,6 +76,7 @@ public class OrganizationService {
 
     @Transactional
     public Organization activate(String id) {
+        requireManage();
         Organization organization = get(id);
         organization.activate();
         return organizations.save(organization);
@@ -71,6 +84,7 @@ public class OrganizationService {
 
     @Transactional
     public Organization debar(String id) {
+        requireManage();
         Organization organization = get(id);
         organization.debar();
         Organization saved = organizations.save(organization);

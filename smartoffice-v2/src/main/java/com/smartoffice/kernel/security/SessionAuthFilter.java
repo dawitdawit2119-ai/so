@@ -1,6 +1,7 @@
 package com.smartoffice.kernel.security;
 
 import com.smartoffice.kernel.context.RequestContext;
+import com.smartoffice.kernel.context.RequestContextHolder;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,8 +19,10 @@ import java.util.Optional;
 
 /**
  * Resolves the Authorization bearer token into an authenticated principal via
- * the {@link TokenAuthenticator} SPI. It only establishes identity — which
- * routes require authentication is decided by the security chain rules.
+ * the {@link TokenAuthenticator} SPI. On success it REBINDS the request
+ * context with the session-derived identity, so downstream code sees the
+ * authenticated employee — never the spoofable {@code x-user-id} header.
+ * Which routes require authentication is decided by the security chain rules.
  */
 @Component
 public class SessionAuthFilter extends OncePerRequestFilter {
@@ -43,6 +46,14 @@ public class SessionAuthFilter extends OncePerRequestFilter {
                 var authentication = new UsernamePasswordAuthenticationToken(
                         actor.get(), null, List.of(new SimpleGrantedAuthority("ROLE_USER")));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
+
+                RequestContext bound = RequestContextHolder.current().orElse(null);
+                RequestContextHolder.bind(new RequestContext(
+                        actor.get().tenantId(),
+                        actor.get().employeeId(),
+                        actor.get().actorId(),
+                        bound == null ? null : bound.unitId(),
+                        bound == null ? "auth-" + actor.get().sessionId() : bound.correlationId()));
             }
         }
         filterChain.doFilter(request, response);

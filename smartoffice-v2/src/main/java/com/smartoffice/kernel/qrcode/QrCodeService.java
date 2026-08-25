@@ -1,26 +1,46 @@
 package com.smartoffice.kernel.qrcode;
 
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.EncodeHintType;
+import com.google.zxing.WriterException;
+import com.google.zxing.common.BitMatrix;
+import com.google.zxing.qrcode.QRCodeWriter;
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 import org.springframework.stereotype.Service;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.Base64;
 import java.util.Map;
 
+/**
+ * Generates real, scannable QR codes (ZXing) as base64 PNG data URIs —
+ * replacing the earlier prototype that emitted a hand-drawn SVG rectangle.
+ */
 @Service
 public class QrCodeService {
 
-    public Map<String, Object> generateVerificationQrCode(String recordId, String referenceNumber, String tenantId) {
-        String verificationUrl = "https://smartoffice.com/verify/record?id=" + recordId + "&ref=" + referenceNumber + "&tenant=" + tenantId;
-        
-        // Return verification payload & simulated QR code SVG/PNG Data URI
-        String simulatedQrBase64 = "data:image/svg+xml;base64," + Base64.getEncoder().encodeToString(
-                ("<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='#000'/><text x='10' y='50' fill='#fff'>QR:" + referenceNumber + "</text></svg>").getBytes()
-        );
+    private static final int SIZE_PX = 320;
 
-        return Map.of(
-                "recordId", recordId,
-                "referenceNumber", referenceNumber,
-                "verificationUrl", verificationUrl,
-                "qrCodeDataUri", simulatedQrBase64
-        );
+    /** Encode arbitrary content (typically a verification URL) as a PNG data URI. */
+    public String toPngDataUri(String content) {
+        try {
+            BitMatrix matrix = new QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, SIZE_PX, SIZE_PX,
+                    Map.of(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M,
+                            EncodeHintType.MARGIN, 2));
+            BufferedImage image = new BufferedImage(SIZE_PX, SIZE_PX, BufferedImage.TYPE_INT_RGB);
+            for (int x = 0; x < SIZE_PX; x++) {
+                for (int y = 0; y < SIZE_PX; y++) {
+                    image.setRGB(x, y, matrix.get(x, y) ? 0x000000 : 0xFFFFFF);
+                }
+            }
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            ImageIO.write(image, "PNG", out);
+            return "data:image/png;base64," + Base64.getEncoder().encodeToString(out.toByteArray());
+        } catch (WriterException | IOException e) {
+            throw new IllegalStateException("Failed to generate QR code", e);
+        }
     }
 }
