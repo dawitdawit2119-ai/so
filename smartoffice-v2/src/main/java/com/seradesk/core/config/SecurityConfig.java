@@ -27,6 +27,7 @@ public class SecurityConfig {
             throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(handling ->
                         handling.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
@@ -48,4 +49,28 @@ public class SecurityConfig {
 
         return http.build();
     }
+
+    /**
+     * Browser clients (the Next.js frontend) call the API cross-origin.
+     * Allowed origins come from configuration; the custom tenant/actor headers
+     * must be explicitly allowed or preflights fail.
+     */
+    @Bean
+    public org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource() {
+        var config = new org.springframework.web.cors.CorsConfiguration();
+        config.setAllowedOriginPatterns(java.util.List.of(allowedOrigins.split(",")));
+        config.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(java.util.List.of(
+                "Authorization", "Content-Type",
+                "x-tenant-id", "x-user-id", "x-current-position-id", "x-current-unit-id",
+                "x-correlation-id"));
+        config.setExposedHeaders(java.util.List.of("x-correlation-id"));
+        var source = new org.springframework.web.cors.UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
+    }
+
+    @org.springframework.beans.factory.annotation.Value(
+            "${seradesk.cors.allowed-origins:http://localhost:3000}")
+    private String allowedOrigins;
 }
