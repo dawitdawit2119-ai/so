@@ -2,25 +2,40 @@
 module.exports = {
   content: [
     './src/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['var(--font-roboto)', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+      },
       colors: {
-        google: {
-          blue: '#1a73e8',
-          blueHover: '#1557b0',
-          blueBg: '#e8f0fe',
-          gray: '#5f6368',
-          lightBg: '#f8f9fa',
-          border: '#dadce0',
-          darkText: '#202124',
-          green: '#1e8e3e',
-          red: '#d93025',
-          yellow: '#f9ab00',
+        // Material teal — the product's primary color.
+        primary: {
+          50: '#e0f2f1',
+          100: '#b2dfdb',
+          200: '#80cbc4',
+          300: '#4db6ac',
+          400: '#26a69a',
+          500: '#009688',
+          600: '#00897b',
+          700: '#00796b',
+          800: '#00695c',
+          900: '#004d40',
         },
+        // Google neutral system.
+        surface: '#f8f9fa',
+        outline: '#dadce0',
+        ink: {
+          DEFAULT: '#202124',
+          soft: '#5f6368',
+        },
+        gred: '#d93025',
+        ggreen: '#1e8e3e',
+        gyellow: '#f9ab00',
+      },
+      boxShadow: {
+        card: '0 1px 2px 0 rgba(60,64,67,.1), 0 1px 3px 1px rgba(60,64,67,.08)',
+        raised: '0 1px 3px 0 rgba(60,64,67,.2), 0 4px 8px 3px rgba(60,64,67,.1)',
       },
     },
   },

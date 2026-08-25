@@ -217,7 +217,7 @@ export default function LetterDetailPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-800">{letter.subject || "(no subject)"}</h1>
+          <h1 className="text-[22px] font-normal text-ink">{letter.subject || "(no subject)"}</h1>
           <p className="mt-1 flex items-center gap-3 text-sm text-slate-500">
             <StatusBadge status={letter.status} />
             <span>{letter.letterType}</span>
@@ -358,7 +358,7 @@ export default function LetterDetailPage() {
                   href={attachment.downloadUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-medium text-indigo-600 hover:underline"
+                  className="text-xs font-medium text-primary-600 hover:underline"
                 >
                   Download
                 </a>

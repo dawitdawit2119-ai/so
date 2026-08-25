@@ -62,9 +62,9 @@ export default function ComplaintsPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-slate-800">Complaints</h1>
+        <h1 className="text-[22px] font-normal text-ink">Complaints</h1>
         <div className="flex items-center gap-3">
-          <Link href="/complaints/submit" className="text-sm text-indigo-600 hover:underline">
+          <Link href="/complaints/submit" className="text-sm text-primary-600 hover:underline">
             Public submission form ↗
           </Link>
           <div className="flex rounded-lg border border-slate-200 bg-white p-0.5">
@@ -73,7 +73,7 @@ export default function ComplaintsPage() {
                 key={s}
                 onClick={() => setStatus(s)}
                 className={`rounded-md px-3 py-1 text-xs font-semibold ${
-                  status === s ? "bg-indigo-600 text-white" : "text-slate-500 hover:bg-slate-100"
+                  status === s ? "bg-primary-600 text-white" : "text-slate-500 hover:bg-slate-100"
                 }`}
               >
                 {s.replaceAll("_", " ")}

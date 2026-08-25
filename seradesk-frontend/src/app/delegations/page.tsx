@@ -96,7 +96,7 @@ export default function DelegationsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-bold text-slate-800">Delegations</h1>
+      <h1 className="text-[22px] font-normal text-ink">Delegations</h1>
       <ErrorNote message={error} />
       {notice && (
         <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">

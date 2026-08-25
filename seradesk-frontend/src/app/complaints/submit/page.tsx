@@ -53,7 +53,7 @@ export default function PublicComplaintPage() {
   return (
     <div className="mx-auto max-w-xl space-y-6 p-6">
       <header>
-        <h1 className="text-2xl font-bold tracking-tight text-indigo-700">SeraDesk</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-primary-700">SeraDesk</h1>
         <p className="text-sm text-slate-500">Submit a complaint — no account needed.</p>
       </header>
 

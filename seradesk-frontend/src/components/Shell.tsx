@@ -13,11 +13,10 @@ import {
   LogOut,
   Mail,
   MessageSquareWarning,
-  UserRound,
   UsersRound,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { api } from "@/lib/api";
+import { api, loadSession } from "@/lib/api";
 
 const NAV = [
   { href: "/letters", label: "Letters", icon: Mail },
@@ -32,6 +31,15 @@ const NAV = [
 
 /** Routes reachable without a session (or without a selected acting position). */
 const PUBLIC_ROUTES = ["/login", "/complaints/submit", "/track"];
+
+function Wordmark() {
+  return (
+    <span className="select-none text-[22px] tracking-tight">
+      <span className="font-medium text-primary-700">Sera</span>
+      <span className="font-normal text-ink-soft">Desk</span>
+    </span>
+  );
+}
 
 export function Shell({ children }: { children: ReactNode }) {
   const { session, ready, logout } = useAuth();
@@ -70,66 +78,82 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [session?.actorId]);
 
   if (isPublic || !session?.actorId) {
-    return <main className="min-h-screen bg-slate-50">{children}</main>;
+    return <main className="min-h-screen bg-surface">{children}</main>;
   }
 
+  const initial = (loadSession()?.actorLabel ?? "S").charAt(0).toUpperCase();
+
   return (
-    <div className="flex min-h-screen bg-slate-50">
-      <aside className="flex w-56 flex-col border-r border-slate-200 bg-white">
-        <div className="px-5 py-4 text-lg font-bold tracking-tight text-indigo-700">
-          SeraDesk
-        </div>
-        <nav className="flex-1 space-y-1 px-3">
-          {NAV.map(({ href, label, icon: Icon }) => {
-            const active = pathname.startsWith(href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${
-                  active
-                    ? "bg-indigo-50 text-indigo-700"
-                    : "text-slate-600 hover:bg-slate-100"
-                }`}
-              >
-                <Icon size={16} />
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="border-t border-slate-100 p-3">
+    <div className="flex min-h-screen flex-col bg-surface">
+      {/* Top app bar */}
+      <header className="flex h-16 shrink-0 items-center justify-between border-b border-outline bg-white px-4">
+        <Link href="/letters" className="flex items-center gap-2 px-2">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600 text-sm font-bold text-white">
+            S
+          </span>
+          <Wordmark />
+        </Link>
+        <div className="flex items-center gap-1">
           <Link
             href="/select-position"
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-slate-500 hover:bg-slate-100"
+            className="mr-1 hidden items-center rounded-full border border-outline px-4 py-1.5 text-sm text-ink-soft hover:bg-black/[.04] sm:flex"
+            title="Change acting position"
           >
-            <UserRound size={14} />
-            <span className="truncate">{session.actorLabel ?? "Acting position"}</span>
+            {session.actorLabel ?? "Acting position"}
           </Link>
-          <button
-            onClick={logout}
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs text-slate-500 hover:bg-slate-100"
-          >
-            <LogOut size={14} />
-            Sign out
-          </button>
-        </div>
-      </aside>
-      <div className="flex flex-1 flex-col">
-        <header className="flex h-14 items-center justify-end border-b border-slate-200 bg-white px-6">
           <Link
             href="/notifications"
-            className="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full text-ink-soft hover:bg-black/[.06]"
+            title="Notifications"
           >
-            <Bell size={18} />
+            <Bell size={20} />
             {unread > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gred px-1 text-[10px] font-bold text-white">
                 {unread}
               </span>
             )}
           </Link>
-        </header>
-        <main className="flex-1 p-6">{children}</main>
+          <button
+            onClick={logout}
+            className="flex h-10 w-10 items-center justify-center rounded-full text-ink-soft hover:bg-black/[.06]"
+            title="Sign out"
+          >
+            <LogOut size={18} />
+          </button>
+          <span
+            className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-primary-100 text-sm font-medium text-primary-800"
+            title={session.actorLabel ?? ""}
+          >
+            {initial}
+          </span>
+        </div>
+      </header>
+
+      <div className="flex flex-1">
+        {/* Nav rail */}
+        <aside className="w-60 shrink-0 py-4 pl-3 pr-2">
+          <nav className="space-y-1">
+            {NAV.map(({ href, label, icon: Icon }) => {
+              const active = pathname.startsWith(href);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`flex h-10 items-center gap-4 rounded-full px-5 text-sm transition-colors ${
+                    active
+                      ? "bg-primary-100 font-medium text-primary-900"
+                      : "text-ink-soft hover:bg-black/[.05]"
+                  }`}
+                >
+                  <Icon size={18} className={active ? "text-primary-800" : ""} />
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+        </aside>
+
+        <main className="min-w-0 flex-1 px-6 py-6">{children}</main>
       </div>
     </div>
   );

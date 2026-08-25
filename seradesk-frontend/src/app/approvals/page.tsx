@@ -61,7 +61,7 @@ export default function ApprovalsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-bold text-slate-800">Waiting for my approval</h1>
+      <h1 className="text-[22px] font-normal text-ink">Waiting for my approval</h1>
       <ErrorNote message={error} />
       <Card>
         {items === null && <p className="py-6 text-center text-sm text-slate-400">Loading…</p>}
@@ -72,7 +72,7 @@ export default function ApprovalsPage() {
               <div>
                 <Link
                   href={`/letters/${flow.letterId}`}
-                  className="text-sm font-medium text-indigo-700 hover:underline"
+                  className="text-sm font-medium text-primary-700 hover:underline"
                 >
                   {letter?.subject || flow.letterId}
                 </Link>

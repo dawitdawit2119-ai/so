@@ -5,14 +5,14 @@ import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTML
 
 export function Card({ title, actions, children }: { title?: string; actions?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <section className="rounded-2xl border border-outline bg-white">
       {(title || actions) && (
-        <header className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
-          <h2 className="text-sm font-semibold text-slate-700">{title}</h2>
+        <header className="flex flex-wrap items-center justify-between gap-2 px-6 pb-1 pt-5">
+          <h2 className="text-base font-medium text-ink">{title}</h2>
           <div className="flex items-center gap-2">{actions}</div>
         </header>
       )}
-      <div className="p-5">{children}</div>
+      <div className="p-6 pt-4">{children}</div>
     </section>
   );
 }
@@ -23,14 +23,16 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "danger" | "ghost" }) {
   const styles = {
-    primary: "bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-300",
-    secondary: "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
-    danger: "bg-rose-600 text-white hover:bg-rose-700 disabled:bg-rose-300",
-    ghost: "text-slate-600 hover:bg-slate-100",
+    primary:
+      "bg-primary-600 text-white hover:bg-primary-700 hover:shadow-card active:bg-primary-800 disabled:bg-primary-200",
+    secondary:
+      "border border-outline bg-white text-primary-700 hover:bg-primary-50 active:bg-primary-100",
+    danger: "bg-gred text-white hover:brightness-95 disabled:opacity-50",
+    ghost: "text-ink-soft hover:bg-black/[.06] active:bg-black/[.1]",
   }[variant];
   return (
     <button
-      className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed ${styles} ${className}`}
+      className={`inline-flex h-9 items-center justify-center rounded-full px-5 text-sm font-medium tracking-[.015em] transition-all disabled:cursor-not-allowed ${styles} ${className}`}
       {...props}
     />
   );
@@ -39,9 +41,9 @@ export function Button({
 export function Input({ label, ...props }: InputHTMLAttributes<HTMLInputElement> & { label?: string }) {
   return (
     <label className="block text-sm">
-      {label && <span className="mb-1 block font-medium text-slate-600">{label}</span>}
+      {label && <span className="mb-1.5 block text-xs font-medium text-ink-soft">{label}</span>}
       <input
-        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+        className="h-10 w-full rounded-lg border border-outline bg-white px-3.5 text-sm text-ink outline-none transition-shadow placeholder:text-slate-400 hover:border-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-600/20"
         {...props}
       />
     </label>
@@ -51,9 +53,9 @@ export function Input({ label, ...props }: InputHTMLAttributes<HTMLInputElement>
 export function TextArea({ label, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label?: string }) {
   return (
     <label className="block text-sm">
-      {label && <span className="mb-1 block font-medium text-slate-600">{label}</span>}
+      {label && <span className="mb-1.5 block text-xs font-medium text-ink-soft">{label}</span>}
       <textarea
-        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+        className="w-full rounded-lg border border-outline bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition-shadow placeholder:text-slate-400 hover:border-slate-400 focus:border-primary-600 focus:ring-2 focus:ring-primary-600/20"
         rows={4}
         {...props}
       />
@@ -62,31 +64,33 @@ export function TextArea({ label, ...props }: TextareaHTMLAttributes<HTMLTextAre
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  DRAFT: "bg-slate-100 text-slate-700",
-  SUBMITTED: "bg-amber-100 text-amber-800",
-  APPROVED: "bg-emerald-100 text-emerald-800",
-  DISPATCHED: "bg-indigo-100 text-indigo-800",
-  RETURNED_FOR_ADJUSTMENT: "bg-orange-100 text-orange-800",
-  REJECTED: "bg-rose-100 text-rose-800",
-  PENDING: "bg-amber-100 text-amber-800",
-  SEEN: "bg-sky-100 text-sky-800",
-  ACCEPTED: "bg-emerald-100 text-emerald-800",
-  CONFIRMED: "bg-emerald-100 text-emerald-800",
+  DRAFT: "bg-slate-100 text-ink-soft",
+  SUBMITTED: "bg-amber-50 text-amber-900",
+  APPROVED: "bg-green-50 text-ggreen",
+  DISPATCHED: "bg-primary-50 text-primary-800",
+  RETURNED_FOR_ADJUSTMENT: "bg-orange-50 text-orange-800",
+  REJECTED: "bg-red-50 text-gred",
+  PENDING: "bg-amber-50 text-amber-900",
+  SEEN: "bg-sky-50 text-sky-800",
+  ACCEPTED: "bg-green-50 text-ggreen",
+  CONFIRMED: "bg-green-50 text-ggreen",
   CANCELLED: "bg-slate-100 text-slate-500",
-  ACTIVE: "bg-emerald-100 text-emerald-800",
-  IN_REVIEW: "bg-sky-100 text-sky-800",
-  RESOLVED: "bg-emerald-100 text-emerald-800",
+  ACTIVE: "bg-green-50 text-ggreen",
+  IN_REVIEW: "bg-sky-50 text-sky-800",
+  RESOLVED: "bg-green-50 text-ggreen",
   DISMISSED: "bg-slate-100 text-slate-500",
-  DEBARRED: "bg-rose-100 text-rose-800",
+  DEBARRED: "bg-red-50 text-gred",
   ENDED: "bg-slate-100 text-slate-500",
-  UPLOADED: "bg-emerald-100 text-emerald-800",
-  PENDING_UPLOAD: "bg-amber-100 text-amber-800",
+  UPLOADED: "bg-green-50 text-ggreen",
+  PENDING_UPLOAD: "bg-amber-50 text-amber-900",
 };
 
 export function StatusBadge({ status }: { status: string }) {
-  const color = STATUS_COLORS[status] ?? "bg-slate-100 text-slate-700";
+  const color = STATUS_COLORS[status] ?? "bg-slate-100 text-ink-soft";
   return (
-    <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${color}`}>
+    <span
+      className={`inline-flex h-6 items-center rounded-lg px-2.5 text-[11px] font-medium uppercase tracking-wide ${color}`}
+    >
       {status.replaceAll("_", " ")}
     </span>
   );
@@ -102,15 +106,18 @@ export function Modal({
   children: ReactNode;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div className="w-full max-w-lg rounded-xl bg-white shadow-xl">
-        <header className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
-          <h3 className="text-sm font-semibold text-slate-800">{title}</h3>
-          <button onClick={onClose} className="rounded p-1 text-slate-400 hover:bg-slate-100">
-            <X size={16} />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
+      <div className="w-full max-w-lg rounded-[28px] bg-white shadow-raised">
+        <header className="flex items-center justify-between px-6 pb-2 pt-6">
+          <h3 className="text-lg text-ink">{title}</h3>
+          <button
+            onClick={onClose}
+            className="flex h-8 w-8 items-center justify-center rounded-full text-ink-soft hover:bg-black/[.06]"
+          >
+            <X size={18} />
           </button>
         </header>
-        <div className="max-h-[70vh] overflow-y-auto p-5">{children}</div>
+        <div className="max-h-[70vh] overflow-y-auto px-6 pb-6 pt-2">{children}</div>
       </div>
     </div>
   );
@@ -119,14 +126,18 @@ export function Modal({
 export function ErrorNote({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+    <p className="rounded-xl border border-red-100 bg-red-50 px-4 py-2.5 text-sm text-gred">
       {message}
     </p>
   );
 }
 
 export function EmptyState({ message }: { message: string }) {
-  return <p className="py-8 text-center text-sm text-slate-400">{message}</p>;
+  return <p className="py-10 text-center text-sm text-slate-400">{message}</p>;
+}
+
+export function PageTitle({ children }: { children: ReactNode }) {
+  return <h1 className="text-[22px] font-normal text-ink">{children}</h1>;
 }
 
 export function formatDate(iso: string | null | undefined): string {

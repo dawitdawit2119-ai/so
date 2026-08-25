@@ -78,14 +78,14 @@ export default function InboxPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-slate-800">Incoming letters</h1>
+        <h1 className="text-[22px] font-normal text-ink">Incoming letters</h1>
         <div className="flex rounded-lg border border-slate-200 bg-white p-0.5">
           {CHANNELS.map((c) => (
             <button
               key={c}
               onClick={() => setChannel(c)}
               className={`rounded-md px-3 py-1 text-xs font-semibold ${
-                channel === c ? "bg-indigo-600 text-white" : "text-slate-500 hover:bg-slate-100"
+                channel === c ? "bg-primary-600 text-white" : "text-slate-500 hover:bg-slate-100"
               }`}
             >
               {c}
@@ -103,7 +103,7 @@ export default function InboxPage() {
               <div>
                 <Link
                   href={`/letters/${delivery.letterId}`}
-                  className="text-sm font-medium text-indigo-700 hover:underline"
+                  className="text-sm font-medium text-primary-700 hover:underline"
                   onClick={() => api.patch(`/api/v2/deliveries/${delivery.id}/seen`).catch(() => {})}
                 >
                   {letter?.subject || delivery.letterId}

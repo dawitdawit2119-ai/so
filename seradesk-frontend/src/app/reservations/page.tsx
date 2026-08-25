@@ -98,7 +98,7 @@ export default function ReservationsPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-slate-800">Reservations</h1>
+        <h1 className="text-[22px] font-normal text-ink">Reservations</h1>
         <Button variant="secondary" onClick={() => setCreatingResource(true)}>
           New resource
         </Button>

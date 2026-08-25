@@ -53,7 +53,7 @@ export default function LettersPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-slate-800">My letters</h1>
+        <h1 className="text-[22px] font-normal text-ink">My letters</h1>
         <Button onClick={() => setCreating(true)}>
           <span className="flex items-center gap-1.5">
             <Plus size={15} /> New letter
@@ -82,7 +82,7 @@ export default function LettersPage() {
                     <td className="py-2.5 pr-4">
                       <Link
                         href={`/letters/${letter.id}`}
-                        className="font-medium text-indigo-700 hover:underline"
+                        className="font-medium text-primary-700 hover:underline"
                       >
                         {letter.subject || "(no subject)"}
                       </Link>

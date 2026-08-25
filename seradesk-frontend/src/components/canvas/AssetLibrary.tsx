@@ -91,11 +91,11 @@ export function AssetLibrary({ onPick }: { onPick: (asset: AssetInfo) => void })
         <label className="flex items-center gap-2 text-xs text-slate-600">
           <input type="checkbox" checked={removeBg} onChange={(e) => setRemoveBg(e.target.checked)} />
           <span className="flex items-center gap-1">
-            <Wand2 size={12} className="text-indigo-500" /> AI background removal
+            <Wand2 size={12} className="text-primary-500" /> AI background removal
           </span>
         </label>
         <label className="block">
-          <span className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 px-3 py-2 text-sm text-slate-500 hover:border-indigo-400 hover:text-indigo-600">
+          <span className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 px-3 py-2 text-sm text-slate-500 hover:border-primary-400 hover:text-primary-600">
             {busy ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />}
             {busy ?? "Upload image"}
           </span>
@@ -117,7 +117,7 @@ export function AssetLibrary({ onPick }: { onPick: (asset: AssetInfo) => void })
               key={asset.id}
               onClick={() => onPick(asset)}
               title={`${asset.name} (${asset.kind}) — click to place on canvas`}
-              className="rounded-lg border border-slate-200 bg-white p-1.5 hover:border-indigo-400"
+              className="rounded-lg border border-slate-200 bg-white p-1.5 hover:border-primary-400"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

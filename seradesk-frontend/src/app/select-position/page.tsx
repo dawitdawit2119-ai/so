@@ -30,8 +30,8 @@ export default function SelectPositionPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-lg font-bold text-slate-800">Choose how you act</h1>
+      <div className="w-full max-w-[420px] rounded-[28px] border border-outline bg-white px-10 py-10">
+        <h1 className="text-2xl font-normal text-ink">Choose how you act</h1>
         <p className="mb-5 mt-1 text-sm text-slate-500">
           Everything you do is recorded against the position you pick.
         </p>
@@ -52,9 +52,9 @@ export default function SelectPositionPage() {
             <button
               key={option.actorId}
               onClick={() => choose(option)}
-              className="flex w-full items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-700 hover:border-indigo-400 hover:bg-indigo-50"
+              className="flex w-full items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-700 hover:border-primary-400 hover:bg-primary-50"
             >
-              <UserRound size={18} className="text-indigo-500" />
+              <UserRound size={18} className="text-primary-500" />
               <span>
                 {option.label}
                 {option.delegated && (

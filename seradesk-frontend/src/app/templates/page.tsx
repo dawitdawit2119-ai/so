@@ -132,7 +132,7 @@ export default function TemplateStudioPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-slate-800">Template studio</h1>
+        <h1 className="text-[22px] font-normal text-ink">Template studio</h1>
         <Button onClick={() => setCreating(true)}>New template</Button>
       </div>
       <ErrorNote message={error} />
@@ -149,8 +149,8 @@ export default function TemplateStudioPage() {
               onClick={() => open(template)}
               className={`w-full rounded-lg border px-3 py-2 text-left text-sm ${
                 current?.id === template.id
-                  ? "border-indigo-400 bg-indigo-50"
-                  : "border-slate-200 bg-white hover:border-indigo-300"
+                  ? "border-primary-400 bg-primary-50"
+                  : "border-slate-200 bg-white hover:border-primary-300"
               }`}
             >
               <span className="block font-medium text-slate-700">{template.name}</span>

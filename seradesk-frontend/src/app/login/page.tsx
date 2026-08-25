@@ -38,15 +38,22 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-bold tracking-tight text-indigo-700">SeraDesk</h1>
-        <p className="mb-6 mt-1 text-sm text-slate-500">
+    <div className="flex min-h-screen items-center justify-center bg-surface p-4">
+      <div className="w-full max-w-[420px] rounded-[28px] border border-outline bg-white px-10 py-12">
+        <div className="mb-2 flex items-center gap-2">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-600 text-lg font-bold text-white">
+            S
+          </span>
+        </div>
+        <h1 className="text-2xl font-normal text-ink">
+          {mode === "login" ? "Sign in" : "Create your workspace"}
+        </h1>
+        <p className="mb-8 mt-2 text-sm text-ink-soft">
           {mode === "login"
-            ? "Sign in to your workspace"
+            ? "to continue to SeraDesk"
             : "Set up the first administrator account"}
         </p>
-        <div className="space-y-4">
+        <div className="space-y-5">
           <Input
             label="Workspace (tenant)"
             value={tenantId}
@@ -73,17 +80,17 @@ export default function LoginPage() {
             onKeyDown={(e) => e.key === "Enter" && submit()}
           />
           <ErrorNote message={error} />
-          <Button className="w-full py-2" onClick={submit} disabled={busy}>
-            {busy ? "Working…" : mode === "login" ? "Sign in" : "Create workspace admin"}
-          </Button>
-          <button
-            className="w-full text-center text-xs text-slate-500 hover:text-indigo-600"
-            onClick={() => setMode(mode === "login" ? "bootstrap" : "login")}
-          >
-            {mode === "login"
-              ? "First time here? Set up the workspace"
-              : "Already set up? Sign in instead"}
-          </button>
+          <div className="flex items-center justify-between pt-2">
+            <button
+              className="rounded-full px-2 py-1 text-sm font-medium text-primary-700 hover:bg-primary-50"
+              onClick={() => setMode(mode === "login" ? "bootstrap" : "login")}
+            >
+              {mode === "login" ? "First time here? Set up the workspace" : "Sign in instead"}
+            </button>
+            <Button onClick={submit} disabled={busy}>
+              {busy ? "Working…" : mode === "login" ? "Sign in" : "Create"}
+            </Button>
+          </div>
         </div>
       </div>
     </div>
