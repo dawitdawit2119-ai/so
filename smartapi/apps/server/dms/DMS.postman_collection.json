@@ -1,0 +1,1605 @@
+{
+	"info": {
+		"name": "DMS – Document Management Service",
+		"description": "All endpoints for the Document Management Service (port 3004). Set the {{token}} variable to a valid JWT before running any authenticated request.",
+		"_postman_id": "dms-collection-v1",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3004/api",
+			"type": "string"
+		},
+		{ "key": "token", "value": "<paste-jwt-here>", "type": "string" },
+		{
+			"key": "documentId",
+			"value": "00000000-0000-0000-0000-000000000001",
+			"type": "string"
+		},
+		{
+			"key": "folderId",
+			"value": "00000000-0000-0000-0000-000000000002",
+			"type": "string"
+		},
+		{
+			"key": "versionId",
+			"value": "00000000-0000-0000-0000-000000000003",
+			"type": "string"
+		},
+		{
+			"key": "collaboratorId",
+			"value": "00000000-0000-0000-0000-000000000004",
+			"type": "string"
+		},
+		{
+			"key": "templateId",
+			"value": "00000000-0000-0000-0000-000000000005",
+			"type": "string"
+		},
+		{
+			"key": "favoriteId",
+			"value": "00000000-0000-0000-0000-000000000006",
+			"type": "string"
+		},
+		{
+			"key": "retentionRuleId",
+			"value": "00000000-0000-0000-0000-000000000007",
+			"type": "string"
+		},
+		{
+			"key": "orgSizeLimitId",
+			"value": "00000000-0000-0000-0000-000000000008",
+			"type": "string"
+		},
+		{
+			"key": "unitSizeLimitId",
+			"value": "00000000-0000-0000-0000-000000000009",
+			"type": "string"
+		},
+		{
+			"key": "positionSizeLimitId",
+			"value": "00000000-0000-0000-0000-000000000010",
+			"type": "string"
+		},
+		{
+			"key": "empPosSizeLimitId",
+			"value": "00000000-0000-0000-0000-000000000011",
+			"type": "string"
+		},
+		{
+			"key": "userSizeLimitId",
+			"value": "00000000-0000-0000-0000-000000000012",
+			"type": "string"
+		},
+		{
+			"key": "organizationId",
+			"value": "00000000-0000-0000-0000-000000000020",
+			"type": "string"
+		},
+		{
+			"key": "unitId",
+			"value": "00000000-0000-0000-0000-000000000021",
+			"type": "string"
+		},
+		{
+			"key": "positionId",
+			"value": "00000000-0000-0000-0000-000000000022",
+			"type": "string"
+		},
+		{
+			"key": "employeePositionId",
+			"value": "00000000-0000-0000-0000-000000000023",
+			"type": "string"
+		},
+		{
+			"key": "userId",
+			"value": "00000000-0000-0000-0000-000000000024",
+			"type": "string"
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+	},
+	"item": [
+		{
+			"name": "Documents",
+			"item": [
+				{
+					"name": "List documents",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/documents?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						},
+						"description": "Find all documents with pagination."
+					}
+				},
+				{
+					"name": "Get document by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/documents/{{documentId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents", "{{documentId}}"]
+						}
+					}
+				},
+				{
+					"name": "Create document",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/documents",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": { \"en\": \"Project Charter\", \"am\": \"የፕሮጀክት ቻርተር\" },\n  \"slug\": \"project-charter\",\n  \"documentType\": \"GENERAL\",\n  \"folderId\": null,\n  \"organizationId\": \"{{organizationId}}\",\n  \"unitId\": \"{{unitId}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Update document",
+					"request": {
+						"method": "PUT",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/documents/{{documentId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents", "{{documentId}}"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": { \"en\": \"Updated Charter\", \"am\": \"የተሻሻለ ቻርተር\" }\n}"
+						}
+					}
+				},
+				{
+					"name": "Delete document",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/documents/{{documentId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents", "{{documentId}}"]
+						}
+					}
+				},
+				{
+					"name": "Bulk create documents",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/documents/bulk",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents", "bulk"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "[\n  {\n    \"name\": { \"en\": \"Doc One\", \"am\": \"ሰነድ አንድ\" },\n    \"slug\": \"doc-one\",\n    \"documentType\": \"GENERAL\",\n    \"organizationId\": \"{{organizationId}}\"\n  },\n  {\n    \"name\": { \"en\": \"Doc Two\", \"am\": \"ሰነድ ሁለት\" },\n    \"slug\": \"doc-two\",\n    \"documentType\": \"GENERAL\",\n    \"organizationId\": \"{{organizationId}}\"\n  }\n]"
+						}
+					}
+				},
+				{
+					"name": "Get document buffer (public)",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/documents/buffer/{{documentId}}?versionId={{versionId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents", "buffer", "{{documentId}}"],
+							"query": [{ "key": "versionId", "value": "{{versionId}}" }]
+						},
+						"description": "Public endpoint — returns the raw PDF buffer. No auth required."
+					}
+				},
+				{
+					"name": "My documents",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/documents/mine?skip=0&take=20&documentType=GENERAL",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents", "mine"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" },
+								{ "key": "documentType", "value": "GENERAL" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Soft delete document",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/documents/soft/{{documentId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents", "soft", "{{documentId}}"]
+						}
+					}
+				},
+				{
+					"name": "Restore document",
+					"request": {
+						"method": "PATCH",
+						"url": {
+							"raw": "{{baseUrl}}/documents/restore/{{documentId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents", "restore", "{{documentId}}"]
+						}
+					}
+				},
+				{
+					"name": "Archived documents",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/documents/archived?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents", "archived"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "My documents summary",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/documents/my-summary",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents", "my-summary"]
+						}
+					}
+				},
+				{
+					"name": "Search documents",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/documents/search?q=contract&skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents", "search"],
+							"query": [
+								{ "key": "q", "value": "contract" },
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Update upload status",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/documents/{{documentId}}/upload-status",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents", "{{documentId}}", "upload-status"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"UPLOADED\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Get document thumbnail",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/documents/{{documentId}}/thumbnail",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents", "{{documentId}}", "thumbnail"]
+						}
+					}
+				},
+				{
+					"name": "Download document",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/documents/{{documentId}}/download",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents", "{{documentId}}", "download"]
+						}
+					}
+				},
+				{
+					"name": "Bulk download documents",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/documents/bulk-download",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents", "bulk-download"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"ids\": [\n    \"{{documentId}}\"\n  ]\n}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Document Templates",
+			"item": [
+				{
+					"name": "List templates",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/document-templates?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-templates"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get template by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/document-templates/{{templateId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-templates", "{{templateId}}"]
+						}
+					}
+				},
+				{
+					"name": "Create template",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/document-templates",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-templates"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": { \"en\": \"Contract Template\", \"am\": \"የኮንትራት አብነት\" },\n  \"slug\": \"contract-template\",\n  \"documentType\": \"GENERAL\",\n  \"isTemplate\": true,\n  \"organizationId\": \"{{organizationId}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Update template",
+					"request": {
+						"method": "PUT",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/document-templates/{{templateId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-templates", "{{templateId}}"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": { \"en\": \"Updated Template\", \"am\": \"የተሻሻለ አብነት\" }\n}"
+						}
+					}
+				},
+				{
+					"name": "Delete template",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/document-templates/{{templateId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-templates", "{{templateId}}"]
+						}
+					}
+				},
+				{
+					"name": "Make document a template",
+					"request": {
+						"method": "PATCH",
+						"url": {
+							"raw": "{{baseUrl}}/document-templates/make-template/{{documentId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-templates", "make-template", "{{documentId}}"]
+						}
+					}
+				},
+				{
+					"name": "Active templates",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/document-templates/active?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-templates", "active"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Update template upload status",
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/document-templates/{{templateId}}/upload-status",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-templates", "{{templateId}}", "upload-status"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"UPLOADED\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Change template status",
+					"request": {
+						"method": "PUT",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/document-templates/change-status/{{templateId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-templates", "change-status", "{{templateId}}"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"isCurrent\": true\n}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Document Versions",
+			"item": [
+				{
+					"name": "Get version by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/document-versions/{{versionId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-versions", "{{versionId}}"]
+						}
+					}
+				},
+				{
+					"name": "OnlyOffice callback (public)",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/document-versions/callback/{{documentId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-versions", "callback", "{{documentId}}"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": 2,\n  \"url\": \"https://onlyoffice.example.com/download/file.docx\"\n}"
+						},
+						"description": "Public callback endpoint for OnlyOffice document editor save events."
+					}
+				},
+				{
+					"name": "Rename version",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/document-versions/rename",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-versions", "rename"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"documentId\": \"{{documentId}}\",\n  \"name\": { \"en\": \"Version 2\", \"am\": \"ስሪት 2\" }\n}"
+						}
+					}
+				},
+				{
+					"name": "Copy version",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/document-versions/copy",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-versions", "copy"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"documentId\": \"{{documentId}}\",\n  \"folderId\": \"{{folderId}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Move version",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/document-versions/move",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-versions", "move"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"documentId\": \"{{documentId}}\",\n  \"folderId\": \"{{folderId}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Get version content",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/document-versions/content/{{versionId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-versions", "content", "{{versionId}}"]
+						}
+					}
+				},
+				{
+					"name": "Make version active",
+					"request": {
+						"method": "PATCH",
+						"url": {
+							"raw": "{{baseUrl}}/document-versions/make-active/{{versionId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-versions", "make-active", "{{versionId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Folders",
+			"item": [
+				{
+					"name": "List folders",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/folders?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["folders"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get folder by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/folders/{{folderId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["folders", "{{folderId}}"]
+						}
+					}
+				},
+				{
+					"name": "Create folder",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/folders",
+							"host": ["{{baseUrl}}"],
+							"path": ["folders"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": { \"en\": \"Q1 Reports\", \"am\": \"Q1 ሪፖርቶች\" },\n  \"slug\": \"q1-reports\",\n  \"organizationId\": \"{{organizationId}}\",\n  \"unitId\": \"{{unitId}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Update folder",
+					"request": {
+						"method": "PUT",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/folders/{{folderId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["folders", "{{folderId}}"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": { \"en\": \"Q1 Reports Updated\", \"am\": \"Q1 ሪፖርቶች ተሻሽሏል\" },\n  \"isActive\": true,\n  \"sortOrder\": 1\n}"
+						}
+					}
+				},
+				{
+					"name": "Delete folder",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/folders/{{folderId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["folders", "{{folderId}}"]
+						}
+					}
+				},
+				{
+					"name": "My folders",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/folders/mine?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["folders", "mine"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "My root folders",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/folders/mine/root?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["folders", "mine", "root"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "My folder hierarchy",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/folders/mine/hierarchy",
+							"host": ["{{baseUrl}}"],
+							"path": ["folders", "mine", "hierarchy"]
+						}
+					}
+				},
+				{
+					"name": "My sub-folders",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/folders/mine/sub?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["folders", "mine", "sub"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "My archived sub-folders",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/folders/mine/archived/sub?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["folders", "mine", "archived", "sub"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Soft delete folder",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/folders/soft/{{folderId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["folders", "soft", "{{folderId}}"]
+						}
+					}
+				},
+				{
+					"name": "Restore folder",
+					"request": {
+						"method": "PATCH",
+						"url": {
+							"raw": "{{baseUrl}}/folders/restore/{{folderId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["folders", "restore", "{{folderId}}"]
+						}
+					}
+				},
+				{
+					"name": "Archived folders",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/folders/archived?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["folders", "archived"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Collaboration folders",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/folders/collaborations/sub?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["folders", "collaborations", "sub"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Rename folder",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/folders/rename",
+							"host": ["{{baseUrl}}"],
+							"path": ["folders", "rename"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"folderId\": \"{{folderId}}\",\n  \"name\": { \"en\": \"Renamed Folder\", \"am\": \"የተሰየመ አቃፊ\" }\n}"
+						}
+					}
+				},
+				{
+					"name": "Copy folder",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/folders/copy",
+							"host": ["{{baseUrl}}"],
+							"path": ["folders", "copy"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"folderId\": \"{{folderId}}\",\n  \"parentId\": null\n}"
+						}
+					}
+				},
+				{
+					"name": "Move folder",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/folders/move",
+							"host": ["{{baseUrl}}"],
+							"path": ["folders", "move"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"folderId\": \"{{folderId}}\",\n  \"parentId\": null\n}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Document Collaborators",
+			"item": [
+				{
+					"name": "List collaborators",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/document-collaborators?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-collaborators"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get collaborator by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/document-collaborators/{{collaboratorId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-collaborators", "{{collaboratorId}}"]
+						}
+					}
+				},
+				{
+					"name": "Add collaborator",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/document-collaborators",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-collaborators"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"documentId\": \"{{documentId}}\",\n  \"employeePositionId\": \"{{employeePositionId}}\",\n  \"role\": \"editor\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Update collaborator",
+					"request": {
+						"method": "PUT",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/document-collaborators/{{collaboratorId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-collaborators", "{{collaboratorId}}"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"role\": \"viewer\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Remove collaborator",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/document-collaborators/{{collaboratorId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-collaborators", "{{collaboratorId}}"]
+						}
+					}
+				},
+				{
+					"name": "My collaborations",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/document-collaborators/mine?skip=0&take=20&role=editor",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-collaborators", "mine"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" },
+								{ "key": "role", "value": "editor" }
+							]
+						}
+					}
+				},
+				{
+					"name": "My collaborations by updates",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/document-collaborators/mine/updates?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-collaborators", "mine", "updates"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Bulk add collaborators",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/document-collaborators/bulk",
+							"host": ["{{baseUrl}}"],
+							"path": ["document-collaborators", "bulk"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"documentId\": \"{{documentId}}\",\n  \"collaborators\": [\n    { \"employeePositionId\": \"{{employeePositionId}}\", \"role\": \"editor\" }\n  ]\n}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Favorites",
+			"item": [
+				{
+					"name": "List favorites",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/favorites?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["favorites"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get favorite by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/favorites/{{favoriteId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["favorites", "{{favoriteId}}"]
+						}
+					}
+				},
+				{
+					"name": "Add to favorites (document)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/favorites",
+							"host": ["{{baseUrl}}"],
+							"path": ["favorites"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"documentId\": \"{{documentId}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Add to favorites (folder)",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/favorites",
+							"host": ["{{baseUrl}}"],
+							"path": ["favorites"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"folderId\": \"{{folderId}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Update favorite",
+					"request": {
+						"method": "PUT",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/favorites/{{favoriteId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["favorites", "{{favoriteId}}"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"documentId\": \"{{documentId}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Remove favorite",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/favorites/{{favoriteId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["favorites", "{{favoriteId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Retention Rules",
+			"item": [
+				{
+					"name": "List retention rules",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/retention-rules?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["retention-rules"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get retention rule by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/retention-rules/{{retentionRuleId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["retention-rules", "{{retentionRuleId}}"]
+						}
+					}
+				},
+				{
+					"name": "Create retention rule",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/retention-rules",
+							"host": ["{{baseUrl}}"],
+							"path": ["retention-rules"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": { \"en\": \"7 Year Retention\", \"am\": \"7 ዓመት ማቆያ\" },\n  \"organizationId\": \"{{organizationId}}\",\n  \"periodValue\": 7,\n  \"periodUnit\": \"YEAR\",\n  \"startFrom\": \"CREATION_DATE\",\n  \"action\": \"DELETE\",\n  \"documentType\": \"GENERAL\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Update retention rule",
+					"request": {
+						"method": "PUT",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/retention-rules/{{retentionRuleId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["retention-rules", "{{retentionRuleId}}"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"periodValue\": 10\n}"
+						}
+					}
+				},
+				{
+					"name": "Delete retention rule",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/retention-rules/{{retentionRuleId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["retention-rules", "{{retentionRuleId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Reports",
+			"item": [
+				{
+					"name": "Admin dashboard report",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/reports/admin-dashboard",
+							"host": ["{{baseUrl}}"],
+							"path": ["reports", "admin-dashboard"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"organizationId\": \"{{organizationId}}\",\n  \"unitId\": \"{{unitId}}\",\n  \"startDate\": \"2025-01-01T00:00:00Z\",\n  \"endDate\": \"2025-12-31T23:59:59Z\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Export admin dashboard (CSV)",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/reports/admin-dashboard/export?organizationId={{organizationId}}&startDate=2025-01-01&endDate=2025-12-31",
+							"host": ["{{baseUrl}}"],
+							"path": ["reports", "admin-dashboard", "export"],
+							"query": [
+								{ "key": "organizationId", "value": "{{organizationId}}" },
+								{ "key": "startDate", "value": "2025-01-01" },
+								{ "key": "endDate", "value": "2025-12-31" }
+							]
+						}
+					}
+				},
+				{
+					"name": "My activity report",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/reports/my-activity",
+							"host": ["{{baseUrl}}"],
+							"path": ["reports", "my-activity"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Document Summarization",
+			"item": [
+				{
+					"name": "Summarize text (public)",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/documents/summarize",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents", "summarize"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"This is a long document that needs to be summarized. It contains important information about project timelines, deliverables, and stakeholder responsibilities that need to be condensed.\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Summarize document by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/documents/summarize/{{documentId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["documents", "summarize", "{{documentId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "OCR",
+			"item": [
+				{
+					"name": "Extract text from file",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/ocr/extract",
+							"host": ["{{baseUrl}}"],
+							"path": ["ocr", "extract"]
+						},
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": [],
+									"description": "PDF or image file to extract text from (max 50 MB)"
+								}
+							]
+						},
+						"description": "Upload a PDF or image file. The response contains the extracted text: { \"text\": \"...\" }. Max file size: 50 MB."
+					}
+				}
+			]
+		},
+		{
+			"name": "Storage Limits – Organization",
+			"item": [
+				{
+					"name": "List org storage limits",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/organization-size-limits?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["organization-size-limits"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get org storage limit by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/organization-size-limits/{{orgSizeLimitId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["organization-size-limits", "{{orgSizeLimitId}}"]
+						}
+					}
+				},
+				{
+					"name": "Create org storage limit",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/organization-size-limits",
+							"host": ["{{baseUrl}}"],
+							"path": ["organization-size-limits"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"organizationId\": \"{{organizationId}}\",\n  \"storageLimitBytes\": 10737418240\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"description": "storageLimitBytes: 10737418240 = 10 GB"
+					}
+				},
+				{
+					"name": "Update org storage limit",
+					"request": {
+						"method": "PUT",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/organization-size-limits/{{orgSizeLimitId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["organization-size-limits", "{{orgSizeLimitId}}"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"storageLimitBytes\": 21474836480\n}"
+						}
+					}
+				},
+				{
+					"name": "Delete org storage limit",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/organization-size-limits/{{orgSizeLimitId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["organization-size-limits", "{{orgSizeLimitId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Storage Limits – Unit",
+			"item": [
+				{
+					"name": "List unit storage limits",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/unit-size-limits?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["unit-size-limits"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get unit storage limit by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/unit-size-limits/{{unitSizeLimitId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["unit-size-limits", "{{unitSizeLimitId}}"]
+						}
+					}
+				},
+				{
+					"name": "Create unit storage limit",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/unit-size-limits",
+							"host": ["{{baseUrl}}"],
+							"path": ["unit-size-limits"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"unitId\": \"{{unitId}}\",\n  \"storageLimitBytes\": 5368709120\n}"
+						}
+					}
+				},
+				{
+					"name": "Update unit storage limit",
+					"request": {
+						"method": "PUT",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/unit-size-limits/{{unitSizeLimitId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["unit-size-limits", "{{unitSizeLimitId}}"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"storageLimitBytes\": 10737418240\n}"
+						}
+					}
+				},
+				{
+					"name": "Delete unit storage limit",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/unit-size-limits/{{unitSizeLimitId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["unit-size-limits", "{{unitSizeLimitId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Storage Limits – Position",
+			"item": [
+				{
+					"name": "List position storage limits",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/position-size-limits?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["position-size-limits"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get position storage limit by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/position-size-limits/{{positionSizeLimitId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["position-size-limits", "{{positionSizeLimitId}}"]
+						}
+					}
+				},
+				{
+					"name": "Create position storage limit",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/position-size-limits",
+							"host": ["{{baseUrl}}"],
+							"path": ["position-size-limits"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"positionId\": \"{{positionId}}\",\n  \"storageLimitBytes\": 1073741824\n}"
+						}
+					}
+				},
+				{
+					"name": "Update position storage limit",
+					"request": {
+						"method": "PUT",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/position-size-limits/{{positionSizeLimitId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["position-size-limits", "{{positionSizeLimitId}}"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"storageLimitBytes\": 2147483648\n}"
+						}
+					}
+				},
+				{
+					"name": "Delete position storage limit",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/position-size-limits/{{positionSizeLimitId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["position-size-limits", "{{positionSizeLimitId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Storage Limits – Employee Position",
+			"item": [
+				{
+					"name": "List employee position storage limits",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/employee-position-size-limits?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["employee-position-size-limits"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get employee position storage limit by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/employee-position-size-limits/{{empPosSizeLimitId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["employee-position-size-limits", "{{empPosSizeLimitId}}"]
+						}
+					}
+				},
+				{
+					"name": "Create employee position storage limit",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/employee-position-size-limits",
+							"host": ["{{baseUrl}}"],
+							"path": ["employee-position-size-limits"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"employeePositionId\": \"{{employeePositionId}}\",\n  \"storageLimitBytes\": 536870912\n}"
+						}
+					}
+				},
+				{
+					"name": "Update employee position storage limit",
+					"request": {
+						"method": "PUT",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/employee-position-size-limits/{{empPosSizeLimitId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["employee-position-size-limits", "{{empPosSizeLimitId}}"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"storageLimitBytes\": 1073741824\n}"
+						}
+					}
+				},
+				{
+					"name": "Delete employee position storage limit",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/employee-position-size-limits/{{empPosSizeLimitId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["employee-position-size-limits", "{{empPosSizeLimitId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Storage Limits – User",
+			"item": [
+				{
+					"name": "List user storage limits",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/user-size-limits?skip=0&take=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["user-size-limits"],
+							"query": [
+								{ "key": "skip", "value": "0" },
+								{ "key": "take", "value": "20" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get user storage limit by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/user-size-limits/{{userSizeLimitId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["user-size-limits", "{{userSizeLimitId}}"]
+						}
+					}
+				},
+				{
+					"name": "Create user storage limit",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/user-size-limits",
+							"host": ["{{baseUrl}}"],
+							"path": ["user-size-limits"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"{{userId}}\",\n  \"storageLimitBytes\": 268435456\n}"
+						}
+					}
+				},
+				{
+					"name": "Update user storage limit",
+					"request": {
+						"method": "PUT",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": {
+							"raw": "{{baseUrl}}/user-size-limits/{{userSizeLimitId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["user-size-limits", "{{userSizeLimitId}}"]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"storageLimitBytes\": 536870912\n}"
+						}
+					}
+				},
+				{
+					"name": "Delete user storage limit",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/user-size-limits/{{userSizeLimitId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["user-size-limits", "{{userSizeLimitId}}"]
+						}
+					}
+				},
+				{
+					"name": "My storage limit",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/user-size-limits/mine",
+							"host": ["{{baseUrl}}"],
+							"path": ["user-size-limits", "mine"]
+						}
+					}
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,101 @@
+{{#if groupedCCReceivers.length}}
+<div class="letter-block letter-block--cc letter-cc-block">
+<div style="{{style sections.cc.labelContainerStyle}}">
+<p style="{{style sections.cc.labelTextStyle}}">
+{{translate.cc}}
+</p>
+</div>
+
+<div class="cc-content">
+    {{#each groupedCCReceivers}}
+        {{#if prefix}}
+        <div style="{{style ../sections.cc.prefixContainerStyle}}">
+            <div style="{{style ../sections.cc.prefixContentStyle}}">
+            {{#each (splitOnTilde prefix)}}
+            <div>{{this}}</div>
+            {{/each}}
+            </div>
+        </div>
+        {{/if}}
+        <ul style="{{style ../sections.cc.listContainerStyle}}">
+        {{#each items}}
+            <li style="{{style ../../sections.cc.lineStyle}}">
+            <span style="{{letterLabelStyle 'to'}}">{{@root.translate.to}}</span>{{this}}{{@root.translate.to_suffix}}
+            </li>
+        {{/each}}
+        </ul>
+        </div>
+        {{#if suffix}}
+            <div style="{{style ../sections.cc.suffixContainerStyle}}">
+            <div style="{{style ../sections.cc.suffixContentStyle}}">
+            {{#each (splitOnTilde suffix)}}
+            <div>{{this}}</div>
+            {{/each}}
+            </div>
+            </div>
+        {{/if}}
+    {{/each}}
+</div>
+</div>
+{{/if}}
+
+{{#unless groupedCCReceivers.length}}
+{{#if (or content.externalCC.length content.internalCC.length content.cc.length)}}
+    <div class="letter-block letter-block--cc">
+        <ul style="{{style sections.cc.listContainerStyle}}">
+            {{#if (and content.prefix content.externalCC.length)}}
+            <div style="{{style sections.cc.prefixContainerStyle}}">
+                <div style="{{style sections.cc.prefixContentStyle}}">
+                {{#each (splitOnTilde content.prefix)}}
+                <div>{{this}}</div>
+                {{/each}}
+                </div>
+                <ul style="{{style sections.cc.listContainerStyle}}">
+            {{/if}}
+
+            {{#each content.externalCC}}
+            <li style="{{style ../sections.cc.lineStyle}}">
+                <span style="{{letterLabelStyle 'to'}}">{{@root.translate.to}}</span>{{this}}{{@root.translate.to_suffix}}
+            </li>
+            {{/each}}
+
+            {{#if (and content.prefix content.externalCC)}}
+                </ul>
+            </div>
+            {{/if}}
+
+            {{#if (and content.externalCC.length content.internalCC.length)}}
+            <li style="margin: 10px 0; list-style-type: none;"></li>
+            {{/if}}
+
+            {{#if (and content.prefix content.internalCC.length)}}
+            <div style="{{style sections.cc.prefixContainerStyle}}">
+                <div style="{{style sections.cc.prefixContentStyle}}">
+                {{#each (splitOnTilde content.prefixCC)}}
+                <div>{{this}}</div>
+                {{/each}}
+                </div>
+                <ul style="{{style sections.cc.listContainerStyle}}">
+            {{/if}}
+
+            {{#each content.internalCC}}
+            <li style="{{style ../sections.cc.lineStyle}}">
+                <span style="{{letterLabelStyle 'to'}}">{{@root.translate.to}}</span>{{this}}{{@root.translate.to_suffix}}
+            </li>
+            {{/each}}
+
+            {{#if (and content.prefix content.internalCC)}}
+                </ul>
+            </div>
+            {{/if}}
+
+            {{#each content.cc}}
+            <li style="{{style ../sections.cc.lineStyle}}">
+            <span style="{{letterLabelStyle 'to'}}">{{@root.translate.to}}</span>{{this}}{{@root.translate.to_suffix}}
+            </li>
+            {{/each}}
+        </ul>
+        </div>
+    </div>
+{{/if}}
+{{/unless}}

@@ -1,0 +1,51 @@
+// DISABLED: Bot service deployment - this Jenkinsfile is no longer used
+// Jenkinsfile
+// DISABLED_PIPELINE_BELOW
+/*
+pipeline {
+    agent any // Run this pipeline on any available Jenkins agent
+    environment {
+    COMPOSE_FILE = 'docker-compose.yaml'
+    COMPOSE_PROJECT_NAME = 'smart-api-bot-prod'
+    ENV_FILE_SOURCE = "/var/lib/jenkins/environment/smart-api/prod/.env.bot"
+    target = 'bot'
+  } 
+
+    stages {
+        stage('Prepare Env') {
+            steps {
+                echo 'Loading secrets into the environment...'
+
+                sh 'cp "${ENV_FILE_SOURCE:-}" .env'
+            }
+        }
+        stage('Build') {
+            steps {
+                echo 'Building the project...'
+
+                 sh 'docker compose -p ${COMPOSE_PROJECT_NAME} -f ${COMPOSE_FILE} build'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploying the application...'
+                sh 'docker compose -p ${COMPOSE_PROJECT_NAME} -f ${COMPOSE_FILE} up ${target} -d'
+            }
+        }
+    }
+    post {
+        // The post section runs after all stages are complete
+        always {
+            echo 'Pipeline finished.'
+        }
+        success {
+            echo 'Pipeline completed successfully! 🎉'
+        }
+        failure {
+            echo 'Pipeline failed. 😞'
+        }
+    }
+}
+*/
+// END_DISABLED_PIPELINE

@@ -1,0 +1,30 @@
+/** Canonical letter template setting — one non-overlapping knob per PDF region. */
+export enum TemplateSettingKey {
+	LETTER_LAYOUT_CONFIG = "letter-layout-config",
+	LETTER_PAGE_MARGIN = "letter-page-margin",
+	LETTER_FONTS = "letter-fonts",
+	LETTER_BODY_STYLE = "letter-body-style",
+	LETTER_HEADER_STYLE = "letter-header-style",
+	LETTER_REFERENCE_NUMBER_VALUE_STYLE = "letter-reference-number-value-style",
+	LETTER_LABELS_TEXT = "letter-labels-text",
+	LETTER_PREFIX_STYLE = "letter-prefix-style",
+	LETTER_LIST_STYLE = "letter-list-style",
+	LETTER_RECEIVER_STYLE = "letter-receiver-style",
+	LETTER_SUFFIX_STYLE = "letter-suffix-style",
+	LETTER_SUBJECT_STYLE = "letter-subject-style",
+	LETTER_SUBJECT_VALUE_STYLE = "letter-subject-value-style",
+	LETTER_CC_PREFIX_STYLE = "letter-cc-prefix-style",
+	LETTER_CC_LIST_STYLE = "letter-cc-list-style",
+	LETTER_CC_RECEIVER_STYLE = "letter-cc-receiver-style",
+	LETTER_CC_SUFFIX_STYLE = "letter-cc-suffix-style",
+	LETTER_FOR_YOUR_REFERENCE_LIST_STYLE = "letter-for-your-reference-list-style",
+	LETTER_FOR_YOUR_REFERENCE_PREFIX_STYLE = "letter-for-your-reference-prefix-style",
+	LETTER_FOR_YOUR_REFERENCE_SUFFIX_STYLE = "letter-for-your-reference-suffix-style",
+	LETTER_SENDER_LINE_STYLE = "letter-sender-line-style",
+	LETTER_SENDER_SUFFIX_STYLE = "letter-sender-suffix-style",
+	LETTER_SINCERELY_TEXT_STYLE_AM = "letter-sincerely-text-style-am",
+	LETTER_SINCERELY_TEXT_STYLE_EN = "letter-sincerely-text-style-en",
+	LETTER_FOOTER_STYLE = "letter-footer-style",
+}
+
+export const DEFAULT_LETTER_TEMPLATE_CODE = "letter";

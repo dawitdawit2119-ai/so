@@ -1,0 +1,46 @@
+/* groovylint-disable CompileStatic, LineLength */
+// DISABLED: Booking service deployment - this Jenkinsfile is no longer used
+// Jenkinsfile
+// DISABLED_PIPELINE_BELOW
+/*
+pipeline {
+    agent any // Run this pipeline on any available Jenkins agent
+
+    stages {
+        stage('Prepare Env') {
+            steps {
+                echo 'Loading secrets into the environment...'
+
+                sh 'cp ~/environment/smart-api/prod/.env.booking .env'
+            }
+        }
+        stage('Build') {
+            steps {
+                echo 'Building the project...'
+
+                sh 'docker compose --project-name="smart-api-booking-prod" build booking'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploying the application...'
+                sh 'docker compose --project-name="smart-api-booking-prod"  up booking -d --force-recreate'
+            }
+        }
+    }
+    post {
+        // The post section runs after all stages are complete
+        always {
+            echo 'Pipeline finished.'
+        }
+        success {
+            echo 'Pipeline completed successfully! 🎉'
+        }
+        failure {
+            echo 'Pipeline failed. 😞'
+        }
+    }
+}
+*/
+// END_DISABLED_PIPELINE

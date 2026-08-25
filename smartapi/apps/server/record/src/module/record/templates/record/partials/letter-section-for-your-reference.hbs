@@ -1,0 +1,64 @@
+{{#if (or groupedForYourReferenceReceivers.length content.forYourReferenceCC.length)}}
+<div class="letter-block letter-block--for-your-reference letter-fyr-block">
+<div style="{{style sections.forYourReference.labelContainerStyle}}">
+<p style="{{style sections.forYourReference.labelTextStyle}}">
+{{translate.for_your_reference}}
+</p>
+</div>
+
+{{#if groupedForYourReferenceReceivers.length}}
+<div class="for-your-reference-content">
+    {{#each groupedForYourReferenceReceivers}}
+        {{#if prefix}}
+        <div style="{{style ../sections.forYourReference.prefixContainerStyle}}">
+            <div style="{{style ../sections.forYourReference.prefixContentStyle}}">
+            {{#each (splitOnTilde prefix)}}
+            <div>{{this}}</div>
+            {{/each}}
+            </div>
+        </div>
+        {{/if}}
+        <ul style="{{style ../sections.forYourReference.listContainerStyle}}">
+        {{#each items}}
+            <li style="{{style ../../sections.forYourReference.lineStyle}}">
+            <span style="{{letterLabelStyle 'to'}}">{{@root.translate.to}}</span>{{this}}{{@root.translate.to_suffix}}
+            </li>
+        {{/each}}
+        </ul>
+        </div>
+        {{#if suffix}}
+            <div style="{{style ../sections.forYourReference.suffixContainerStyle}}">
+            <div style="{{style ../sections.forYourReference.suffixContentStyle}}">
+            {{#each (splitOnTilde suffix)}}
+            <div>{{this}}</div>
+            {{/each}}
+            </div>
+            </div>
+        {{/if}}
+    {{/each}}
+{{/if}}
+
+{{#unless groupedForYourReferenceReceivers.length}}
+{{#if content.forYourReferenceCC.length}}
+<div>
+        <ul style="{{style sections.forYourReference.listContainerStyle}}">
+        {{#each content.forYourReferenceCC}}
+        <li style="{{style ../sections.forYourReference.lineStyle}}">
+            <span style="{{letterLabelStyle 'to'}}">{{@root.translate.to}}</span>{{this}}{{@root.translate.to_suffix}}
+        </li>
+        {{/each}}
+        </ul>
+        {{#if content.suffix}}
+            <div style="{{style sections.forYourReference.suffixContainerStyle}}">
+            <div style="{{style sections.forYourReference.suffixContentStyle}}">
+                {{#each (splitOnTilde content.suffix)}}
+                <div>{{this}}</div>
+                {{/each}}
+            </div>
+            </div>
+        {{/if}}
+</div>
+{{/if}}
+{{/unless}}
+</div>
+{{/if}}

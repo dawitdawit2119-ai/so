@@ -1,0 +1,70 @@
+<div
+    style="display: flex; flex-direction: column; align-items: flex-end; width: 100%; padding: 5px; box-sizing: border-box;">
+    <div style="display: flex; justify-content: end; width: 100%; padding: 5px; box-sizing: border-box;">
+        <div style="display: flex; flex-direction: column; {{style sections.referenceNumber.blockStyle}}">
+            {{#unless (eq recordType 'direct')}}
+                {{#if referenceNumber}}
+                    <div>
+                        {{#if canRecordDateLabelHasLocalization}}
+                        <label
+                            style="{{letterLabelStyle 'ref_no'}}">{{translate.ref_no}}:</label>
+                        <span style="{{style sections.referenceNumber.valueStyle}}">
+                            {{referenceNumber}}
+                        </span>
+                        {{else}}
+                        <label
+                            style="{{letterLabelStyle 'ref_no'}}">{{translateAm.ref_no}}</label>
+                        <span style="{{style sections.referenceNumber.valueStyle}}">
+                            {{referenceNumber}}
+                        </span>
+                        <div>{{translateEn.ref_no}}</div>
+                        {{/if}}
+                    </div>
+                {{else}}
+                    {{#unless (eq recordType 'internal_memo')}}
+                        <div>
+                            {{#if canRecordDateLabelHasLocalization}}
+                            <label
+                                style="{{letterLabelStyle 'ref_no'}}">{{translate.ref_no}}:</label>
+                            <span style="{{style sections.referenceNumber.valueStyle}}">
+                                __________________
+                            </span>
+                            {{else}}
+                            <label
+                                style="{{letterLabelStyle 'ref_no'}}">{{translateAm.ref_no}}</label>
+                            <span style="{{style sections.referenceNumber.valueStyle}}">
+                                __________________
+                            </span>
+                            <div>{{translateEn.ref_no}}</div>
+                            {{/if}}
+                        </div>
+                    {{/unless}}
+                {{/if}}
+            {{/unless}}
+            <div>
+                {{#if canRecordDateLabelHasLocalization}}
+                <label
+                    style="{{letterLabelStyle 'date'}}">{{translate.date}}:</label>
+                <span style="{{style sections.referenceNumber.dateValueStyle}}">
+                    {{#if content.date}}{{content.date}}{{else}}__________________{{/if}}
+                </span>
+                {{else}}
+                <label
+                    style="{{letterLabelStyle 'date'}}">{{translateAm.date}}</label>
+                <span style="{{style sections.referenceNumber.dateValueStyle}}">
+                    {{#if content.date}}{{content.date}}{{else}}__________________{{/if}}
+                </span>
+                <div>{{translateEn.date}}</div>
+                {{/if}}
+            </div>
+            <div>
+                {{#if isUrgent}}
+                <div style="text-align: center; margin: 8px 0;">
+                    <img src="data:image/png;base64,{{urgentImageBase64}}" alt="{{translate.urgent}}"
+                        style="width: 100px; height: 40px;" />
+                </div>
+                {{/if}}
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://www.smartoffice.com/processes">
+
+    <process id="documentApprovalProcess" name="Document Approval Process" isExecutable="true">
+        
+        <startEvent id="startEvent" name="Document Submitted" />
+
+        <sequenceFlow id="flow1" sourceRef="startEvent" targetRef="managerReviewTask" />
+
+        <userTask id="managerReviewTask" name="Manager Review &amp; Approval" flowable:candidateGroups="MANAGERS">
+            <documentation>Manager reviews document request</documentation>
+        </userTask>
+
+        <sequenceFlow id="flow2" sourceRef="managerReviewTask" targetRef="approvalGateway" />
+
+        <exclusiveGateway id="approvalGateway" name="Approved?" />
+
+        <sequenceFlow id="flowApproved" name="Yes" sourceRef="approvalGateway" targetRef="notifyApprovedTask">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+
+        <sequenceFlow id="flowRejected" name="No" sourceRef="approvalGateway" targetRef="notifyRejectedTask">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+        </sequenceFlow>
+
+        <serviceTask id="notifyApprovedTask" name="Publish Approved Event" 
+                     flowable:expression="${workflowService.onApproved(execution)}" />
+
+        <sequenceFlow id="flowEndApproved" sourceRef="notifyApprovedTask" targetRef="endEventApproved" />
+        <endEvent id="endEventApproved" name="Approved End" />
+
+        <serviceTask id="notifyRejectedTask" name="Publish Rejected Event" 
+                     flowable:expression="${workflowService.onRejected(execution)}" />
+
+        <sequenceFlow id="flowEndRejected" sourceRef="notifyRejectedTask" targetRef="endEventRejected" />
+        <endEvent id="endEventRejected" name="Rejected End" />
+
+    </process>
+</definitions>

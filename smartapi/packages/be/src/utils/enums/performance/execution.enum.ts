@@ -1,0 +1,7 @@
+export enum EExecutionStatus {
+	CALLED = "CALLED",
+	STARTED = "STARTED",
+	FINISHED = "FINISHED",
+	ENDED = "ENDED",
+	CANCELLED = "CANCELLED",
+}

@@ -1,0 +1,17 @@
+<div class="letter-block letter-block--closing sincerely-and-signatures letter-closing-block" style="
+                  position: relative;
+                  display: flex;
+                  flex-direction: column;
+                  width: 100%;
+                  box-sizing: border-box;
+                  page-break-inside: auto;
+                  break-inside: auto;
+                  align-items: {{layoutClosingAlignItems sections.layout.signatures.align preferredLanguage}};
+                  padding-bottom: {{sections.layout.closingAssetsReservedHeight}};
+                ">
+<div
+    style="{{#if (eq preferredLanguage 'am')}}{{style sections.sincerely.amStyle}}{{else}}{{style sections.sincerely.enStyle}}{{/if}}; max-width: 100%; overflow-wrap: break-word; word-break: break-word; box-sizing: border-box;">
+    {{content.sincerelyText}}
+</div>
+{{> letter-section-closing-assets @root}}
+</div>

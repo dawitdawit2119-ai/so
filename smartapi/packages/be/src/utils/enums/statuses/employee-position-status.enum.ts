@@ -1,0 +1,8 @@
+export enum EEmployeePositionStatus {
+	PENDING = "PENDING",
+	APPROVED = "APPROVED",
+	CANCELED = "CANCELED",
+	ENDED = "ENDED",
+	TERMINATED = "TERMINATED",
+	REJECTED = "REJECTED",
+}

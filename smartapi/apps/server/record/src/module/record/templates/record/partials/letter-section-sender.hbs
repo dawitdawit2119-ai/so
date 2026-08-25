@@ -1,0 +1,38 @@
+{{#if senderInformation}}
+{{#with senderInformation}}
+    <div class="letter-block letter-block--sender" style="display: flex; align-items: flex-start; gap: 12px; box-sizing: border-box;">
+
+        {{#if (and showName name)}}
+        <div style="display: flex; flex-direction: column;">
+            <div style="{{style ../sections.sender.lineStyle}}">
+                <span style="{{letterLabelStyle 'from'}}">{{@root.translate.from}}</span>{{name}}
+            </div>
+
+            {{#if showSuffix}}
+            {{#if suffix}}
+            <div style="{{style ../sections.sender.suffixContainerStyle}}">
+                <div style="{{style ../sections.sender.suffixContentStyle}}">
+                    {{#each (splitOnTilde suffix)}}
+                    <div>{{this}}</div>
+                    {{/each}}
+                </div>
+            </div>
+            {{/if}}
+            {{/if}}
+        </div>
+        {{else}}
+        {{#if showSuffix}}
+        {{#if suffix}}
+        <div style="{{style ../sections.sender.suffixContainerStyle}}">
+            <div style="{{style ../sections.sender.suffixContentStyle}}">
+                {{#each (splitOnTilde suffix)}}
+                <div>{{this}}</div>
+                {{/each}}
+            </div>
+        </div>
+        {{/if}}
+        {{/if}}
+        {{/if}}
+    </div>
+{{/with}}
+{{/if}}

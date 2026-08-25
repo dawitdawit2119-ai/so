@@ -1,0 +1,153 @@
+services:
+  iam:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      target: iam
+      args:
+        APP_NAME: iam-v2
+    env_file:
+      - .env
+    ports:
+      - ${PORT}:${PORT}
+    restart: unless-stopped
+    extra_hosts:
+      - "files.smartoffice.aaca.gov.et:10.23.16.19"
+      - "minio.smartoffice.aaca.gov.et:10.18.7.179"
+      - "minio-dev.smart.aaca.gov.et:10.18.7.179"
+      - "record-dev.smart.aaca.gov.et:10.18.7.179"
+      - "iam-dev.smart.aaca.gov.et:10.18.7.179"
+      - "iam.smartoffice.aaca.gov.et:10.18.7.179"
+      - "iamm.smartoffice.aaca.gov.et:10.18.7.179"
+      - "api.smartoffice.aaca.gov.et:10.18.7.179"
+      - "dms.smartoffice.aaca.gov.et:10.18.7.179"
+      - "dms-dev.smart.aaca.gov.et:10.18.7.179"
+
+  record:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      target: record
+      args:
+        CACHEBUST: ${CACHEBUST:-local}
+    env_file:
+      - .env
+    ports:
+      - ${PORT}:${PORT}
+    restart: unless-stopped
+    extra_hosts:
+      - "files.smartoffice.aaca.gov.et:10.23.16.19"
+      - "minio.smartoffice.aaca.gov.et:10.18.7.179"
+      - "minio-dev.smart.aaca.gov.et:10.18.7.179"
+      - "record-dev.smart.aaca.gov.et:10.18.7.179"
+      - "iam-dev.smart.aaca.gov.et:10.18.7.179"
+      - "iam.smartoffice.aaca.gov.et:10.18.7.179"
+      - "iamm.smartoffice.aaca.gov.et:10.18.7.179"
+      - "api.smartoffice.aaca.gov.et:10.18.7.179"
+      - "dms.smartoffice.aaca.gov.et:10.18.7.179"
+      - "dms-dev.smart.aaca.gov.et:10.18.7.179"
+
+  # DISABLED: Booking service deployment
+  # booking:
+  #   build:
+  #     context: .
+  #     dockerfile: ./Dockerfile
+  #     target: booking
+  #   env_file:
+  #     - .env
+  #   ports:
+  #     - ${PORT}:${PORT}
+  #   restart: unless-stopped
+  #   extra_hosts:
+  #     - "files.smartoffice.aaca.gov.et:10.23.16.19"
+  #     - "minio.smartoffice.aaca.gov.et:10.18.7.179"
+  #     - "minio-dev.smart.aaca.gov.et:10.18.7.179"
+  #     - "iam.smartoffice.aaca.gov.et:10.18.7.179"
+  #     - "iamm.smartoffice.aaca.gov.et:10.18.7.179"
+  #     - "api.smartoffice.aaca.gov.et:10.18.7.179"
+
+  chronicle:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      target: chronicle
+      args:
+        CACHEBUST: ${CACHEBUST:-local}
+    env_file:
+      - .env
+    ports:
+      - ${PORT}:${PORT}
+    restart: unless-stopped
+    extra_hosts:
+      - "files.smartoffice.aaca.gov.et:10.23.16.19"
+      - "minio.smartoffice.aaca.gov.et:10.18.7.179"
+      - "minio-dev.smart.aaca.gov.et:10.18.7.179"
+      - "record-dev.smart.aaca.gov.et:10.18.7.179"
+      - "iam-dev.smart.aaca.gov.et:10.18.7.179"
+      - "iam.smartoffice.aaca.gov.et:10.18.7.179"
+      - "iamm.smartoffice.aaca.gov.et:10.18.7.179"
+      - "api.smartoffice.aaca.gov.et:10.18.7.179"
+      - "dms.smartoffice.aaca.gov.et:10.18.7.179"
+      - "dms-dev.smart.aaca.gov.et:10.18.7.179"
+
+  #DISABLED: Performance service deployment
+  performance:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      target: performance
+      args:
+        CACHEBUST: ${CACHEBUST:-local}
+    env_file:
+      - .env
+    ports:
+      - ${PORT}:${PORT}
+    restart: unless-stopped
+    extra_hosts:
+      - "files.smartoffice.aaca.gov.et:10.23.16.19"
+      - "minio.smartoffice.aaca.gov.et:10.18.7.179"
+      - "minio-dev.smart.aaca.gov.et:10.18.7.179"
+      - "iam.smartoffice.aaca.gov.et:10.18.7.179"
+      - "iamm.smartoffice.aaca.gov.et:10.18.7.179"
+      - "api.smartoffice.aaca.gov.et:10.18.7.179"
+
+  # DISABLED: Bot service deployment
+  # bot:
+  #   build:
+  #     context: .
+  #     dockerfile: ./Dockerfile
+  #     target: bot
+  #   env_file:
+  #     - .env
+  #   ports:
+  #     - ${PORT}:${PORT}
+  #   restart: unless-stopped
+  #   extra_hosts:
+  #     - "files.smartoffice.aaca.gov.et:10.23.16.19"
+  #     - "minio.smartoffice.aaca.gov.et:10.18.7.179"
+  #     - "minio-dev.smart.aaca.gov.et:10.18.7.179"
+  #     - "iam.smartoffice.aaca.gov.et:10.18.7.179"
+  #     - "iamm.smartoffice.aaca.gov.et:10.18.7.179"
+  #     - "api.smartoffice.aaca.gov.et:10.18.7.179"
+
+  dms:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      target: dms
+      args:
+        CACHEBUST: ${CACHEBUST:-local}
+    env_file:
+      - .env
+    ports:
+      - ${PORT}:${PORT}
+    restart: unless-stopped
+    extra_hosts:
+      - "files.smartoffice.aaca.gov.et:10.23.16.19"
+      - "minio.smartoffice.aaca.gov.et:10.18.7.179"
+      - "minio-dev.smart.aaca.gov.et:10.18.7.179"
+      - "iam.smartoffice.aaca.gov.et:10.18.7.179"
+      - "iamm.smartoffice.aaca.gov.et:10.18.7.179"
+      - "api.smartoffice.aaca.gov.et:10.18.7.179"
+      - "dms.smartoffice.aaca.gov.et:10.18.7.179"
+      - "dms-dev.smart.aaca.gov.et:10.18.7.179"

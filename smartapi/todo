@@ -1,0 +1,41 @@
+- Record Approval History   => Done
+- Record Attachment   => Almost Done
+- Team Record Approval  =>
+ - with conf
+- Secured Records
+- Comments on Approval  => Done
+- Skip positions that does not have employees set
+- Get Record PDF Presigned
+
+- Organization De/Activation  => DOne
+- remove toEmployee and get the positionId with it
+- Prevent login form debarred organization => Done
+-
+
+
+
+- receiving unit id  => Done
+- reference number => Done
+
+
+- cc
+- signature validation on submit  => Done
+- send to RO
+
+- deactivate user => Done
+- position type => DONE
+- set password mandatory => DONE
+- on invite don't set password => DONE
+
+- when there is no active user assigned on the position, skip it
+- csv upload
+- sharepoint migration
+- single sign on
+- turnaround alert
+- accept header and footer on record
+
+- canDelegateChild
+- acrossDelegation
+
+- delegationApproval
+- ስለ

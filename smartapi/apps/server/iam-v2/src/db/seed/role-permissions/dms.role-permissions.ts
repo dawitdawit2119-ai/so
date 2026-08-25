@@ -1,0 +1,63 @@
+import type { RolePermissionSeedInput } from "@tria-plc/iamapi-common";
+
+export const dmsRolePermissions: RolePermissionSeedInput[] = [
+	{
+		roleKey: "super_admin",
+		permissionKeys: [
+			"can:create:retention_policy",
+			"can:update:retention_policy",
+			"can:delete:retention_policy",
+			"can:create:organization_size_limit",
+			"can:update:organization_size_limit",
+			"can:delete:organization_size_limit",
+			"can:create:document_template",
+			"can:update:document_template",
+			"can:delete:document_template",
+		],
+	},
+	{
+		roleKey: "organization_admin",
+		permissionKeys: [
+			"can:create:organization_size_limit",
+			"can:update:organization_size_limit",
+			"can:delete:organization_size_limit",
+			"can:create:unit_size_limit",
+			"can:update:unit_size_limit",
+			"can:delete:unit_size_limit",
+			"can:create:position_size_limit",
+			"can:update:position_size_limit",
+			"can:delete:position_size_limit",
+			"can:create:employee_position_size_limit",
+			"can:update:employee_position_size_limit",
+			"can:delete:employee_position_size_limit",
+			"can:create:user_size_limit",
+			"can:update:user_size_limit",
+			"can:delete:user_size_limit",
+			"can:view:dms_reports",
+		],
+	},
+	{
+		roleKey: "unit_admin",
+		permissionKeys: [
+			"can:create:document_template",
+			"can:update:document_template",
+			"can:delete:document_template",
+			"can:create:unit_size_limit",
+			"can:update:unit_size_limit",
+			"can:delete:unit_size_limit",
+			"can:create:position_size_limit",
+			"can:update:position_size_limit",
+			"can:delete:position_size_limit",
+			"can:create:employee_position_size_limit",
+			"can:update:employee_position_size_limit",
+			"can:delete:employee_position_size_limit",
+			"can:create:user_size_limit",
+			"can:update:user_size_limit",
+			"can:delete:user_size_limit",
+		],
+	},
+	{
+		roleKey: "guest",
+		permissionKeys: [],
+	},
+];

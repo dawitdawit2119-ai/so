@@ -1,0 +1,13 @@
+{{#if seal}}
+<div id="inline-seal-wrapper" style="{{layoutPositionStyle sections.layout.seal.position}}">
+    <div class="seal-inline" style="width: {{sections.layout.seal.widthPx}}px; height: {{sections.layout.seal.heightPx}}px;">
+        <img src="{{seal}}" style="width:100%; height:100%;" />
+    </div>
+</div>
+{{else}}
+{{#if isPreview}}
+<div id="inline-seal-wrapper" style="{{layoutPositionStyle sections.layout.seal.position}}">
+    <div style="width:{{sections.layout.seal.widthPx}}px; height:{{sections.layout.seal.heightPx}}px; border:1.5px dashed #bbb; background:#f5f5f5; display:flex; align-items:center; justify-content:center; font-size:9pt; color:#aaa; box-sizing:border-box;">Seal</div>
+</div>
+{{/if}}
+{{/if}}

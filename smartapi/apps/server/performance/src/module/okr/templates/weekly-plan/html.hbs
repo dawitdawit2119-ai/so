@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="am">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{{title}}</title>
+
+    <style>
+        body {
+            font-family: 'Arial', 'Nyala', sans-serif;
+            line-height: 1.4;
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 22px;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        th,
+        td {
+            border: 1px solid #bdc3c7;
+            padding: 6px 4px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+
+        .main-task-row {
+            background-color: #f8f9fa;
+            font-weight: medium;
+        }
+
+        .text-left {
+            text-align: left;
+        }
+
+        .footer-section {}
+
+        .signature-container {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .signature-box {
+            width: 45%;
+        }
+
+        .signature-line {
+            border-top: 1px solid #333;
+        }
+
+        .date {
+            font-style: italic;
+            text-align: right;
+        }
+
+        .font-weight-bold {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <table>
+        <thead>
+            <tr>
+                <th rowspan="2">ተ.ቁ.</th>
+                <th rowspan="2">ዋና ተግባራት</th>
+                <th rowspan="2">ክብደት</th>
+                <th rowspan="2">ዝርዝር ተግባራት</th>
+                <th rowspan="2">ክብደት</th>
+                <th rowspan="2">መለኪያ</th>
+                <th rowspan="2">የዓመቱ እቅድ</th>
+
+                <th colspan="3">1ኛ ሩብ</th>
+                <th rowspan="2">ድምር</th>
+
+                <th colspan="3">2ኛ ሩብ</th>
+                <th rowspan="2">ድምር</th>
+
+                <th colspan="3">3ኛ ሩብ</th>
+                <th rowspan="2">ድምር</th>
+
+                <th colspan="3">4ኛ ሩብ</th>
+                <th rowspan="2">ድምር</th>
+            </tr>
+            <tr>
+                <th>ሀ</th>
+                <th>ነ</th>
+                <th>መ</th>
+                <th>ጥ</th>
+                <th>ህ</th>
+                <th>ታ</th>
+                <th>ጥር</th>
+                <th>የካ</th>
+                <th>መጋ</th>
+                <th>ሚያ</th>
+                <th>ግ</th>
+                <th>ሰኔ</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {{#each majorTasks as |majorTask majorTaskIndex|}}
+
+            <!-- MAIN ROW -->
+            <tr class="main-task-row">
+                <td rowspan="{{#if majorTask.detailTasks.length}}{{majorTask.detailTasks.length}}{{else}}1{{/if}}">{{add
+                    majorTaskIndex 1}}</td>
+
+                <td rowspan="{{#if majorTask.detailTasks.length}}{{majorTask.detailTasks.length}}{{else}}1{{/if}}"
+                    class="text-left">
+                    {{applyLocale majorTask.name ../locale}}
+                </td>
+
+                <td rowspan="{{#if majorTask.detailTasks.length}}{{majorTask.detailTasks.length}}{{else}}1{{/if}}">
+                    {{majorTask.weightFromPlanYear}}
+                </td>
+                {{#if majorTask.detailTasks.length}}
+                {{#with majorTask.detailTasks.[0]}}
+                <td class="text-left">{{applyLocale name ../../locale}}</td>
+                <td>{{weightFromPlanYear}}</td>
+                <td>{{applyEnumLocale measuredBy ../../LocalizedDetailTaskMeasuredBy ../../locale}}</td>
+                <td>{{yearTotal months}}</td>
+
+                <td>{{monthValue months 1}}</td>
+                <td>{{monthValue months 2}}</td>
+                <td>{{monthValue months 3}}</td>
+                <td>{{quarterTotal months 1}}</td>
+
+                <td>{{monthValue months 4}}</td>
+                <td>{{monthValue months 5}}</td>
+                <td>{{monthValue months 6}}</td>
+                <td>{{quarterTotal months 4}}</td>
+
+                <td>{{monthValue months 7}}</td>
+                <td>{{monthValue months 8}}</td>
+                <td>{{monthValue months 9}}</td>
+                <td>{{quarterTotal months 7}}</td>
+
+                <td>{{monthValue months 10}}</td>
+                <td>{{monthValue months 11}}</td>
+                <td>{{monthValue months 12}}</td>
+                <td>{{quarterTotal months 10}}</td>
+                {{/with}}
+                {{else}}
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                <td class="text-left"></td>
+                {{/if}}
+            </tr>
+
+            <!-- OTHER DETAIL TASKS -->
+            {{#each majorTask.detailTasks}}
+            {{#unless @first}}
+            <tr class="main-task-row">
+                <td class="text-left">{{applyLocale name ../../locale}}</td>
+                <td>{{weightFromPlanYear}}</td>
+                <td>{{applyEnumLocale measuredBy ../../LocalizedDetailTaskMeasuredBy ../../locale}}</td>
+                <td>{{yearTotal months}}</td>
+
+                <td>{{monthValue months 1}}</td>
+                <td>{{monthValue months 2}}</td>
+                <td>{{monthValue months 3}}</td>
+                <td>{{quarterTotal months 1}}</td>
+
+                <td>{{monthValue months 4}}</td>
+                <td>{{monthValue months 5}}</td>
+                <td>{{monthValue months 6}}</td>
+                <td>{{quarterTotal months 4}}</td>
+
+                <td>{{monthValue months 7}}</td>
+                <td>{{monthValue months 8}}</td>
+                <td>{{monthValue months 9}}</td>
+                <td>{{quarterTotal months 7}}</td>
+
+                <td>{{monthValue months 10}}</td>
+                <td>{{monthValue months 11}}</td>
+                <td>{{monthValue months 12}}</td>
+                <td>{{quarterTotal months 10}}</td>
+            </tr>
+            {{/unless}}
+            {{/each}}
+
+            {{/each}}
+
+            <!-- TOTAL -->
+            <tr class="main-task-row font-weight-bold">
+                <td colspan="2" class="text-left">ድምር (Total)</td>
+                <td>{{totalMajorTasks}}</td>
+                <td></td>
+                <td>{{totalWeightDetailTasks}}</td>
+                <td colspan="20"></td>
+            </tr>
+        </tbody>
+    </table>
+
+</body>
+
+</html>

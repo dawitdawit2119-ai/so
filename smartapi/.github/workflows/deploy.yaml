@@ -1,0 +1,118 @@
+name: Automatic Deployment
+
+on:
+  push:
+    branches:
+      - dev-edr
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  environment:
+    name: 🌍 Setup Environment
+    runs-on: [self-hosted]
+    outputs:
+      target: ${{ steps.dev-edr.outputs.target }}
+    steps:
+      - name: 🛠️ Set Development Environment
+        id: dev-edr
+        if: ${{github.ref_name == 'dev-edr'}}
+        run: |
+          echo "target=dev-edr" >> $GITHUB_OUTPUT
+
+  detect-changes:
+    name: 🔍 Detect Changed Services
+    runs-on: [self-hosted]
+    outputs:
+      services: ${{ steps.filter.outputs.changes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            iam:
+              - 'apps/server/iam-v2/**'
+              - 'packages/**'
+              - 'pnpm-lock.yaml'
+              - 'Dockerfile'
+            record:
+              - 'apps/server/record/**'
+              - 'packages/**'
+              - 'pnpm-lock.yaml'
+              - 'Dockerfile'
+            chronicle:
+              - 'apps/server/chronicle/**'
+              - 'packages/**'
+              - 'pnpm-lock.yaml'
+              - 'Dockerfile'
+            performance:
+              - 'apps/server/performance/**'
+              - 'packages/**'
+              - 'pnpm-lock.yaml'
+              - 'Dockerfile'
+            dms:
+              - 'apps/server/dms/**'
+              - 'packages/**'
+              - 'pnpm-lock.yaml'
+              - 'Dockerfile'
+
+  build-base-image:
+    name: 🐳 Build Base Image
+    runs-on: [self-hosted, dev]
+    needs: [environment, detect-changes]
+    if: ${{ needs.detect-changes.outputs.services != '[]' }}
+    steps:
+      - name: 🔍 Checkout
+        uses: actions/checkout@v4
+
+      - name: 🐳 Build Docker Image
+        run: docker build --build-arg CACHEBUST=${{ github.sha }} -t smart-api-${{needs.environment.outputs.target}} .
+
+  deploy-service:
+    name: ${{ matrix.display_name }}
+    runs-on: [self-hosted, dev-edr]
+    needs: [build-base-image, environment]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: iam
+            env_file: .env.iam
+            display_name: 🔐 Deploy IAM Service
+          - service: record
+            env_file: .env.record
+            display_name: 📝 Deploy Record Service
+          # DISABLED: Booking service deployment
+          # - service: booking
+          #   env_file: .env.booking
+          #   display_name: 📅 Deploy Booking Service
+          - service: chronicle
+            env_file: .env.chronicle
+            display_name: 📜 Deploy Chronicle Service
+          # DISABLED: Performance service deployment
+          - service: performance
+            env_file: .env.performance
+            display_name: 📈 Deploy Performance Service
+          # DISABLED: Bot service deployment
+          # - service: bot
+          #   env_file: .env.bot
+          #   display_name: 🤖 Deploy Bot Service
+          - service: dms
+            env_file: .env.dms
+            display_name: 📁 Deploy DMS Service
+    steps:
+      - name: 🔍 Checkout
+        uses: actions/checkout@v4
+
+      - name: 📋 Copy ${{ matrix.service }} Environment
+        run: cp ~/environment/smart-api/${{needs.environment.outputs.target}}/${{ matrix.env_file }} .env
+
+      - name: 🚀 Start ${{ matrix.service }} Service
+        run: |
+          # Bust Dockerfile source layer so every service picks up latest seed/migrations
+          export CACHEBUST="${{ github.sha }}"
+          docker compose --project-name="smart-api-${{ needs.environment.outputs.target }}" up -d --force-recreate ${{ matrix.service }} --build

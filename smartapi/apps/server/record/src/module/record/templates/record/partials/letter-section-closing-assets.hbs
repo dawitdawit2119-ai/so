@@ -1,0 +1,22 @@
+{{!-- Closing signature / seal / stamp — positioned relative to `.letter-closing-block`. --}}
+{{#if (or (not senderInformation) isWithTeamSignature)}}
+<div class="letter-closing-assets" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;">
+    {{#each sections.layout.absoluteAssetOrder}}
+    {{#if (eq this 'signatures')}}
+    <div class="letter-absolute-asset letter-absolute-signatures" style="z-index: {{add @index 1}}; pointer-events: auto;">
+    {{> letter-closing-asset-signatures @root}}
+    </div>
+    {{/if}}
+    {{#if (eq this 'seal')}}
+    <div class="letter-absolute-asset letter-absolute-seal" style="z-index: {{add @index 1}}; pointer-events: auto;">
+    {{> letter-closing-asset-seal @root}}
+    </div>
+    {{/if}}
+    {{#if (eq this 'stamp')}}
+    <div class="letter-absolute-asset letter-absolute-stamp" style="z-index: {{add @index 1}}; pointer-events: auto;">
+    {{> letter-closing-asset-stamp @root}}
+    </div>
+    {{/if}}
+    {{/each}}
+</div>
+{{/if}}

@@ -1,0 +1,23 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Get staged files (JS/TS/JSON/whatever your formatter supports)
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(js|ts|json|css|scss|md|yaml)$')
+
+# If no files, exit
+[ -z "$STAGED_FILES" ] && exit 0
+
+# Run formatter only on staged files
+echo "$STAGED_FILES" | xargs pnpm run format
+
+# Add formatted files back to staging
+echo "$STAGED_FILES" | xargs git add
+
+# Commit with the original message
+# Husky sets HUSKY_GIT_PARAMS with the commit message file path
+if [ -f "$HUSKY_GIT_PARAMS" ]; then
+  COMMIT_MSG=$(cat "$HUSKY_GIT_PARAMS")
+  git commit -m "$COMMIT_MSG"
+fi
+
+exit 0

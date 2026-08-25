@@ -1,0 +1,15 @@
+{
+	"$schema": "https://json.schemastore.org/nest-cli",
+	"collection": "@nestjs/schematics",
+	"sourceRoot": "src",
+	"entryFile": "apps/server/dms/src/main",
+	"compilerOptions": {
+		"deleteOutDir": true,
+		"assets": [
+			{
+				"include": "assets/**/*",
+				"outDir": "dist/apps/server/dms/src/"
+			}
+		]
+	}
+}

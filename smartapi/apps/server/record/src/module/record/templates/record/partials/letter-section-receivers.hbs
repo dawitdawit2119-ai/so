@@ -1,0 +1,63 @@
+<div class="letter-block letter-block--receivers">
+    {{#if (eq recordType 'external')}}
+    {{#each groupedReceivers}}
+        <div>
+        {{#if prefix}}
+        <div style="{{style ../sections.receivers.prefixContainerStyle}}">
+            <div style="{{style ../sections.receivers.prefixContentStyle}}">
+            {{#each (splitOnTilde prefix)}}
+            <div>{{this}}</div>
+            {{/each}}
+            </div>
+        </div>
+        {{/if}}
+        <ul style="{{style ../sections.receivers.listContainerStyle}}">
+        {{#each items}}
+        <li style="{{style ../../sections.receivers.lineStyle}}">
+            <span style="{{letterLabelStyle 'to'}}">{{@root.translate.to}}</span>{{this}}{{@root.translate.to_suffix}}
+        </li>
+        {{/each}}
+        </ul>
+        {{#if suffix}}
+        <div style="{{style ../sections.receivers.suffixContainerStyle}}">
+            <div style="{{style ../sections.receivers.suffixContentStyle}}">
+            {{#each (splitOnTilde suffix)}}
+            <div>{{this}}</div>
+            {{/each}}
+            </div>
+        </div>
+        {{/if}}
+        </div>
+    {{/each}}
+    {{else}}
+    {{#each groupedReceivers}}
+        <div>
+        {{#if prefix}}
+        <div style="{{style ../sections.receivers.prefixContainerStyle}}">
+            <div style="{{style ../sections.receivers.prefixContentStyle}}">
+            {{#each (splitOnTilde prefix)}}
+            <div>{{this}}</div>
+            {{/each}}
+            </div>
+        </div>
+        {{/if}}
+        <ul style="{{style ../sections.receivers.listContainerStyle}}">
+        {{#each items}}
+        <li style="{{style ../../sections.receivers.lineStyle}}">
+            <span style="{{letterLabelStyle 'to'}}">{{@root.translate.to}}</span>{{this}}{{@root.translate.to_suffix}}
+        </li>
+        {{/each}}
+        </ul>
+        {{#if suffix}}
+        <div style="{{style ../sections.receivers.suffixContainerStyle}}">
+            <div style="{{style ../sections.receivers.suffixContentStyle}}">
+            {{#each (splitOnTilde suffix)}}
+            <div>{{this}}</div>
+            {{/each}}
+            </div>
+        </div>
+        {{/if}}
+        </div>
+    {{/each}}
+    {{/if}}
+</div>

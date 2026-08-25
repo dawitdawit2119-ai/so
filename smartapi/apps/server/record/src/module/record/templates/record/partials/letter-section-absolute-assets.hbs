@@ -1,0 +1,39 @@
+{{!-- Sender signature / stamp on the page canvas (closing assets live in letter-section-closing-assets). --}}
+<div class="letter-absolute-assets">
+    {{#each sections.layout.absoluteAssetOrder}}
+    {{#if (eq this 'senderSignature')}}
+    {{#if @root.senderInformation}}
+    {{#if @root.senderInformation.showSignature}}
+    <div class="letter-absolute-asset letter-absolute-sender-signature" style="z-index: {{add @index 1}}; {{layoutPositionStyle @root.sections.layout.sender.signature}}">
+        {{#if @root.senderInformation.signature}}
+        <div class="signature" style="width: {{@root.sections.layout.signatures.widthPt}}pt; height: {{@root.sections.layout.signatures.heightPx}}px;">
+            <img src="{{@root.senderInformation.signature}}" style="width: 100%; height: 100%;" alt="" />
+        </div>
+        {{else}}
+        {{#if @root.isPreview}}
+        <div style="width: {{@root.sections.layout.signatures.widthPt}}pt; height: {{@root.sections.layout.signatures.heightPx}}px; border:1.5px dashed #bbb; background:#f5f5f5; display:flex; align-items:center; justify-content:center; font-size:9pt; color:#aaa; box-sizing:border-box;">Signature</div>
+        {{/if}}
+        {{/if}}
+    </div>
+    {{/if}}
+    {{/if}}
+    {{/if}}
+    {{#if (eq this 'senderStamp')}}
+    {{#if @root.senderInformation}}
+    {{#if @root.senderInformation.showStamp}}
+    <div class="letter-absolute-asset letter-absolute-sender-stamp" style="z-index: {{add @index 1}}; {{layoutPositionStyle @root.sections.layout.sender.stamp}}">
+        {{#if @root.senderInformation.stamp}}
+        <div style="width: {{@root.sections.layout.stamp.widthPt}}pt; height: {{@root.sections.layout.stamp.heightPx}}px;">
+            <img src="{{@root.senderInformation.stamp}}" style="width: 100%; height: 100%;" alt="" />
+        </div>
+        {{else}}
+        {{#if @root.isPreview}}
+        <div style="width: {{@root.sections.layout.stamp.widthPt}}pt; height: {{@root.sections.layout.stamp.heightPx}}px; border:1.5px dashed #bbb; background:#f5f5f5; display:flex; align-items:center; justify-content:center; font-size:9pt; color:#aaa; box-sizing:border-box;">Stamp</div>
+        {{/if}}
+        {{/if}}
+    </div>
+    {{/if}}
+    {{/if}}
+    {{/if}}
+    {{/each}}
+</div>

@@ -1,0 +1,108 @@
+{
+	"categories": [
+		{
+			"categoryNumber": 1,
+			"categoryName": "Structure",
+			"categoryNameAm": "አወቃቀር",
+			"weight": 25,
+			"materials": [
+				{
+					"name": "Reinforced Concrete",
+					"nameAm": "የብረት ሲሚንቶ",
+					"coefficient": 1.0
+				},
+				{ "name": "Stone", "nameAm": "ድንጋይ", "coefficient": 0.9 },
+				{ "name": "Brick", "nameAm": "ጡብ", "coefficient": 0.8 },
+				{ "name": "Block", "nameAm": "ብሎክ", "coefficient": 0.7 },
+				{ "name": "Timber/Wood", "nameAm": "እንጨት", "coefficient": 0.4 },
+				{ "name": "Bamboo/Other", "nameAm": "ቀርከሃ/ሌላ", "coefficient": 0.2 }
+			]
+		},
+		{
+			"categoryNumber": 2,
+			"categoryName": "External Plaster",
+			"categoryNameAm": "ውጪ ሳሌ",
+			"weight": 15,
+			"materials": [
+				{ "name": "Cement Plaster", "nameAm": "ሲሚንቶ ሳሌ", "coefficient": 0.95 },
+				{ "name": "Lime Plaster", "nameAm": "ኖራ ሳሌ", "coefficient": 0.6 },
+				{ "name": "Mud Plaster", "nameAm": "ጭቃ ሳሌ", "coefficient": 0.2 },
+				{ "name": "None", "nameAm": "የለም", "coefficient": 0.0 }
+			]
+		},
+		{
+			"categoryNumber": 3,
+			"categoryName": "Internal Finish",
+			"categoryNameAm": "ውስጥ ሳሌ",
+			"weight": 15,
+			"materials": [
+				{
+					"name": "Marble/Granite",
+					"nameAm": "ማርብል/ግራናይት",
+					"coefficient": 1.0
+				},
+				{ "name": "Ceramic", "nameAm": "ሴራሚክ", "coefficient": 0.9 },
+				{ "name": "Paint", "nameAm": "ቀለም", "coefficient": 0.6 },
+				{ "name": "Whitewash", "nameAm": "ነጭ ቀለም", "coefficient": 0.3 },
+				{ "name": "None", "nameAm": "የለም", "coefficient": 0.1 }
+			]
+		},
+		{
+			"categoryNumber": 4,
+			"categoryName": "Roof",
+			"categoryNameAm": "ጣሪያ",
+			"weight": 20,
+			"materials": [
+				{ "name": "Concrete Slab", "nameAm": "ሲሚንቶ ጣሪያ", "coefficient": 1.0 },
+				{ "name": "Tile", "nameAm": "ታይል", "coefficient": 0.85 },
+				{ "name": "CIS", "nameAm": "ዝንክ", "coefficient": 0.65 },
+				{ "name": "Asbestos", "nameAm": "አስቤስቶስ", "coefficient": 0.4 },
+				{ "name": "Wood/Thatch", "nameAm": "እንጨት/ሳር", "coefficient": 0.2 }
+			]
+		},
+		{
+			"categoryNumber": 5,
+			"categoryName": "Ceiling",
+			"categoryNameAm": "ጣሪያ ሽፋን",
+			"weight": 10,
+			"materials": [
+				{ "name": "Gypsum", "nameAm": "ጂፕሰም", "coefficient": 0.95 },
+				{ "name": "PVC", "nameAm": "PVC", "coefficient": 0.9 },
+				{ "name": "Metal", "nameAm": "ብረት", "coefficient": 0.75 },
+				{ "name": "Chipwood", "nameAm": "ቺፕዉድ", "coefficient": 0.65 },
+				{ "name": "None", "nameAm": "የለም", "coefficient": 0.0 }
+			]
+		},
+		{
+			"categoryNumber": 6,
+			"categoryName": "Floor Finish",
+			"categoryNameAm": "ወለል",
+			"weight": 10,
+			"materials": [
+				{
+					"name": "Marble/Granite",
+					"nameAm": "ማርብል/ግራናይት",
+					"coefficient": 1.0
+				},
+				{ "name": "Ceramic", "nameAm": "ሴራሚክ", "coefficient": 0.9 },
+				{ "name": "Terrazzo", "nameAm": "ቴራዞ", "coefficient": 0.8 },
+				{ "name": "Wood/Parquet", "nameAm": "እንጨት/ፓርኬ", "coefficient": 0.6 },
+				{ "name": "Cement", "nameAm": "ሲሚንቶ", "coefficient": 0.5 },
+				{ "name": "Earth/Other", "nameAm": "ሌላ", "coefficient": 0.1 }
+			]
+		},
+		{
+			"categoryNumber": 7,
+			"categoryName": "Doors and Windows",
+			"categoryNameAm": "በሮች እና መስኮቶች",
+			"weight": 5,
+			"materials": [
+				{ "name": "Aluminum", "nameAm": "አሉሚኒየም", "coefficient": 0.9 },
+				{ "name": "Metal/Steel", "nameAm": "ብረት", "coefficient": 0.8 },
+				{ "name": "Wood/Glass", "nameAm": "እንጨት/ብርጭቆ", "coefficient": 0.7 },
+				{ "name": "Wood", "nameAm": "እንጨት", "coefficient": 0.5 },
+				{ "name": "Other", "nameAm": "ሌላ", "coefficient": 0.2 }
+			]
+		}
+	]
+}

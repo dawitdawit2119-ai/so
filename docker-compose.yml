@@ -1,0 +1,84 @@
+name: smartoffice-platform
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: smartoffice_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: smartoffice_v2
+    ports:
+      - "5439:5432"
+    volumes:
+      - postgres_master_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: smartoffice_redis
+    ports:
+      - "6389:6379"
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: smartoffice_rabbitmq
+    ports:
+      - "5679:5672"
+      - "15679:15672"
+
+  minio:
+    image: minio/minio
+    container_name: smartoffice_minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadminpassword
+    ports:
+      - "9099:9000"
+      - "9098:9001"
+    volumes:
+      - minio_master_data:/data
+
+  backend:
+    build:
+      context: ./smartoffice-v2
+      dockerfile: Dockerfile
+    container_name: smartoffice_backend_kernel
+    ports:
+      - "8085:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/smartoffice_v2
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgrespassword
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+      minio:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./smartoffice-frontend
+      dockerfile: Dockerfile
+    container_name: smartoffice_frontend_ui
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+    depends_on:
+      - backend
+
+volumes:
+  postgres_master_data:
+  minio_master_data:

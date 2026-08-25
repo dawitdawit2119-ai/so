@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="{{#if preferredLanguage}}{{preferredLanguage}}{{else}}en{{/if}}">
+
+<head>
+    {{#each sections.typography.fontLinks}}
+    <link href="{{this}}" rel="stylesheet">
+    {{/each}}
+    <style>
+        @font-face {
+            font-family: 'Times New Roman Custom';
+            src: url('{{{timesNewRomanFont}}}') format('truetype');
+        }
+
+        @font-face {
+            font-family: 'Power Geez Unicode';
+            src: url('{{{powerGeezFont}}}') format('truetype');
+        }
+
+        html,
+        body {
+            overflow: visible;
+            margin: 0;
+            paddingg: 0;
+        }
+
+        body {
+            {{#if (eq preferredLanguage 'am')}}
+                font-family: 'Power Geez Unicode', serif;
+            {{else}}
+                font-family: 'Times New Roman Custom', 'Times New Roman', serif;
+            {{/if}}
+        }
+
+        #header,
+        #footer {
+            margin: 0;
+            padding: 0 !important;
+        }
+
+        .avoid-break {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .last-page {
+            page-break-after: auto;
+        }
+
+        .letter-canvas {
+            position: relative;
+            overflow: visible;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .letter-page-root {
+            position: relative;
+            overflow: visible;
+            box-sizing: border-box;
+        }
+
+        .letter-absolute-assets {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .letter-absolute-assets .letter-absolute-asset {
+            pointer-events: auto;
+        }
+
+        .letter-absolute-assets img {
+            pointer-events: none;
+        }
+
+        .letter-closing-block {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .env-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-32deg);
+            font-size: 72px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: rgba(0, 0, 0, 0.07);
+            white-space: nowrap;
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    </style>
+    <title>{{#if referenceNumber}}{{referenceNumber}}{{else}}{{translate.record}}{{/if}}</title>
+</head>
+
+<body>
+    {{#if envWatermark}}
+    <div class="env-watermark" aria-hidden="true">{{envWatermark}}</div>
+    {{/if}}
+    <div class="letter-canvas" style="padding-left: {{sections.layout.contentPaddingLeft}}; padding-right: {{sections.layout.contentPaddingRight}}; box-sizing: border-box;">
+        <div class="letter-page-root" style="width: {{sections.layout.contentWidth}}; padding-bottom: {{sections.layout.bottomSafePadding}};">
+            {{#each sections.layout.sectionOrder}}
+            {{> (lookup @root.sections.layout.sectionPartials this) @root}}
+            {{/each}}
+        </div>
+        {{> letter-section-absolute-assets @root}}
+    </div>
+</body>
+
+</html>
+

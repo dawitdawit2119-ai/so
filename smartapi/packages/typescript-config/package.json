@@ -1,0 +1,11 @@
+{
+	"name": "@smart-office/typescript-config",
+	"version": "0.0.0",
+	"private": true,
+	"license": "MIT",
+	"main": "base.json",
+	"files": ["base.json", "nextjs.json"],
+	"publishConfig": {
+		"access": "public"
+	}
+}
