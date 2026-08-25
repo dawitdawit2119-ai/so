@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import dynamic from "next/dynamic";
-import { FileDown, FileText, Paintbrush, Paperclip, Save, Send, Truck } from "lucide-react";
+import { FileDown, FileText, Flame, Paintbrush, Paperclip, Pencil, Save, Send, Truck } from "lucide-react";
 import { AssetLibrary, type AssetInfo } from "@/components/canvas/AssetLibrary";
 import type { CanvasEditorHandle } from "@/components/canvas/CanvasEditor";
 import { PAGE_WIDTH, newId, parseLayout, type CanvasElement } from "@/components/canvas/types";
@@ -44,6 +44,9 @@ export default function LetterDetailPage() {
   const [cc, setCc] = useState("");
   const [busy, setBusy] = useState(false);
   const [customizing, setCustomizing] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [editSubject, setEditSubject] = useState("");
+  const [editBody, setEditBody] = useState("");
   const [overlay, setOverlay] = useState<CanvasElement[]>([]);
   const [backdrop, setBackdrop] = useState<CanvasElement[]>([]);
   const overlayEditorRef = useRef<CanvasEditorHandle>(null);
@@ -78,6 +81,20 @@ export default function LetterDetailPage() {
   };
 
   const submit = () => act(() => api.post("/api/v2/approvals/submit", { letterId: id }));
+
+  const openEdit = () => {
+    setEditSubject(letter?.subject ?? "");
+    setEditBody(letter?.body ?? "");
+    setEditing(true);
+  };
+
+  const saveContent = () =>
+    act(async () => {
+      await api.put(`/api/v2/letters/${id}/content`, { subject: editSubject, body: editBody });
+      setEditing(false);
+    });
+
+  const markUrgent = () => act(() => api.patch(`/api/v2/letters/${id}/urgent`));
 
   const dispatch = () =>
     act(async () => {
@@ -220,10 +237,22 @@ export default function LetterDetailPage() {
             </span>
           </Button>
           {canSubmit && (
-            <Button onClick={submit} disabled={busy}>
-              <span className="flex items-center gap-1.5">
-                <Send size={15} /> Submit for approval
-              </span>
+            <>
+              <Button variant="secondary" onClick={openEdit} disabled={busy}>
+                <span className="flex items-center gap-1.5">
+                  <Pencil size={15} /> Edit
+                </span>
+              </Button>
+              <Button onClick={submit} disabled={busy}>
+                <span className="flex items-center gap-1.5">
+                  <Send size={15} /> Submit for approval
+                </span>
+              </Button>
+            </>
+          )}
+          {!letter.urgent && letter.status !== "DISPATCHED" && (
+            <Button variant="ghost" onClick={markUrgent} disabled={busy} title="Mark urgent">
+              <Flame size={15} className="text-rose-500" />
             </Button>
           )}
           {canDispatch && (
@@ -356,6 +385,31 @@ export default function LetterDetailPage() {
           ))}
         </ol>
       </Card>
+
+      {editing && (
+        <Modal title="Edit letter" onClose={() => setEditing(false)}>
+          <div className="space-y-4">
+            <Input
+              label="Subject"
+              value={editSubject}
+              onChange={(e) => setEditSubject(e.target.value)}
+            />
+            <label className="block text-sm">
+              <span className="mb-1 block font-medium text-slate-600">Body</span>
+              <textarea
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                rows={10}
+                value={editBody}
+                onChange={(e) => setEditBody(e.target.value)}
+              />
+            </label>
+            <ErrorNote message={error} />
+            <Button className="w-full" onClick={saveContent} disabled={busy}>
+              {busy ? "Saving…" : "Save changes"}
+            </Button>
+          </div>
+        </Modal>
+      )}
 
       {dispatching && (
         <Modal title="Dispatch letter" onClose={() => setDispatching(false)}>

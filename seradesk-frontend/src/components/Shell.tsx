@@ -14,6 +14,7 @@ import {
   Mail,
   MessageSquareWarning,
   UserRound,
+  UsersRound,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { api } from "@/lib/api";
@@ -25,6 +26,7 @@ const NAV = [
   { href: "/templates", label: "Templates", icon: LayoutTemplate },
   { href: "/reservations", label: "Reservations", icon: CalendarClock },
   { href: "/complaints", label: "Complaints", icon: MessageSquareWarning },
+  { href: "/delegations", label: "Delegations", icon: UsersRound },
   { href: "/identity", label: "Identity", icon: Building2 },
 ];
 

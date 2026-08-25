@@ -93,6 +93,37 @@ function Organizations({ onError }: { onError: (m: string | null) => void }) {
             <span className="flex items-center gap-3">
               <code className="text-xs text-slate-400">{row.id}</code>
               <StatusBadge status={row.status} />
+              {row.status === "ACTIVE" ? (
+                <Button
+                  variant="danger"
+                  onClick={async () => {
+                    try {
+                      await api.patch(`/api/v2/identity/organizations/${row.id}/debar`);
+                      onError(null);
+                      reload();
+                    } catch (e) {
+                      fail(e);
+                    }
+                  }}
+                >
+                  Debar
+                </Button>
+              ) : (
+                <Button
+                  variant="secondary"
+                  onClick={async () => {
+                    try {
+                      await api.patch(`/api/v2/identity/organizations/${row.id}/activate`);
+                      onError(null);
+                      reload();
+                    } catch (e) {
+                      fail(e);
+                    }
+                  }}
+                >
+                  Activate
+                </Button>
+              )}
             </span>
           </li>
         ))}
@@ -341,6 +372,22 @@ function Employees({ onError }: { onError: (m: string | null) => void }) {
             </span>
             <span className="flex items-center gap-2">
               <code className="text-xs text-slate-400">{row.id.slice(0, 8)}…</code>
+              <Button
+                variant="ghost"
+                onClick={async () => {
+                  try {
+                    await api.patch(
+                      `/api/v2/identity/employees/${row.id}/${row.active ? "deactivate" : "activate"}`,
+                    );
+                    onError(null);
+                    reload();
+                  } catch (e) {
+                    fail(e);
+                  }
+                }}
+              >
+                {row.active ? "Deactivate" : "Activate"}
+              </Button>
               <Button variant="secondary" onClick={() => openAssign(row)}>
                 Manage
               </Button>
