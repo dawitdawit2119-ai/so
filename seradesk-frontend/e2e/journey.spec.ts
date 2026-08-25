@@ -2,7 +2,7 @@
  * Full-stack browser journey against the running backend (8086) + frontend
  * (3000): bootstrap a fresh tenant via API, then drive the real UI through
  * login → position selection → letter drafting/editing → approval →
- * dispatch → inbox acceptance → notifications → public complaint intake.
+ * dispatch → inbox acceptance → notifications → template design.
  */
 import { expect, request, test, type APIRequestContext, type Page } from "@playwright/test";
 
@@ -167,21 +167,6 @@ test("notifications arrive from the event stream", async ({ page }) => {
     await page.goto("/notifications");
     await expect(page.getByText(/letters\./).first()).toBeVisible({ timeout: 3_000 });
   }).toPass({ timeout: 30_000 });
-});
-
-test("anonymous visitor submits and tracks a complaint", async ({ page }) => {
-  await page.goto("/complaints/submit");
-  await page.getByLabel("Office (tenant)").fill(TENANT);
-  await page.getByLabel("Subject").fill("E2E complaint");
-  await page.getByLabel("What happened?").fill("Browser-driven complaint test.");
-  await page.getByRole("button", { name: "Submit complaint" }).click();
-
-  const code = await page.getByText(/^[A-Z]{3}-\d{6}$/).textContent();
-  expect(code).toBeTruthy();
-
-  await page.getByLabel("Tracking code").fill(code!.trim());
-  await page.getByRole("button", { name: "Track" }).click();
-  await expect(page.getByText("SUBMITTED")).toBeVisible();
 });
 
 test("admin designs a letter template on the canvas", async ({ page }) => {

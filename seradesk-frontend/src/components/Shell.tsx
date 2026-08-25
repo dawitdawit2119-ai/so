@@ -6,21 +6,29 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   Bell,
   Building2,
-  CalendarClock,
   CheckSquare,
-  FolderOpen,
   Home,
   Inbox,
   LayoutTemplate,
-  LifeBuoy,
   LogOut,
   Mail,
-  MessageSquareWarning,
   UsersRound,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/lib/toast";
 import { API_BASE, api, loadSession } from "@/lib/api";
+
+const NAV = [
+  { href: "/", label: "Home", icon: Home },
+  { href: "/letters", label: "Letters", icon: Mail },
+  { href: "/approvals", label: "Approvals", icon: CheckSquare },
+  { href: "/inbox", label: "Inbox", icon: Inbox },
+  { href: "/templates", label: "Templates", icon: LayoutTemplate },
+  { href: "/delegations", label: "Delegations", icon: UsersRound },
+  { href: "/identity", label: "Identity", icon: Building2 },
+];
+
+const PUBLIC_ROUTES = ["/login"];
 
 const EVENT_LABELS: Record<string, string> = {
   "letters.delivered": "A letter arrived in an inbox",
@@ -33,37 +41,7 @@ const EVENT_LABELS: Record<string, string> = {
   "letters.escalated": "A letter was escalated",
   "identity.delegation.created": "A delegation is waiting for acceptance",
   "identity.delegation.accepted": "A delegation was accepted",
-  "documents.shared": "A document was shared",
-  "helpdesk.ticket.created": "A new support ticket was opened",
-  "helpdesk.ticket.resolved": "A support ticket was resolved",
-  "complaints.submitted": "A new complaint was submitted",
 };
-
-const NAV = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/letters", label: "Letters", icon: Mail },
-  { href: "/approvals", label: "Approvals", icon: CheckSquare },
-  { href: "/inbox", label: "Inbox", icon: Inbox },
-  { href: "/documents", label: "Documents", icon: FolderOpen },
-  { href: "/templates", label: "Templates", icon: LayoutTemplate },
-  { href: "/reservations", label: "Reservations", icon: CalendarClock },
-  { href: "/helpdesk", label: "Helpdesk", icon: LifeBuoy },
-  { href: "/complaints", label: "Complaints", icon: MessageSquareWarning },
-  { href: "/delegations", label: "Delegations", icon: UsersRound },
-  { href: "/identity", label: "Identity", icon: Building2 },
-];
-
-/** Routes reachable without a session (or without a selected acting position). */
-const PUBLIC_ROUTES = ["/login", "/complaints/submit", "/track"];
-
-function Wordmark() {
-  return (
-    <span className="select-none text-[22px] tracking-tight">
-      <span className="font-medium text-primary-700">Sera</span>
-      <span className="font-normal text-ink-soft">Desk</span>
-    </span>
-  );
-}
 
 export function Shell({ children }: { children: ReactNode }) {
   const { session, ready, logout } = useAuth();
@@ -101,13 +79,12 @@ export function Shell({ children }: { children: ReactNode }) {
           setInboxCount(inbox.filter((d) => d.status === "PENDING" || d.status === "SEEN").length);
         }
       } catch {
-        // polling is best-effort
+        // best-effort
       }
     };
     poll();
     const timer = setInterval(poll, 30000);
 
-    // Live pushes over STOMP; polling stays as the fallback.
     let deactivate: (() => void) | undefined;
     (async () => {
       try {
@@ -129,7 +106,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 const label = event.eventName ? EVENT_LABELS[event.eventName] : undefined;
                 if (label) toast.info(label);
               } catch {
-                // unparseable push — counts still refreshed
+                // counts still refreshed
               }
             });
           }
@@ -137,7 +114,7 @@ export function Shell({ children }: { children: ReactNode }) {
         client.activate();
         deactivate = () => client.deactivate();
       } catch {
-        // no live channel — polling covers it
+        // polling covers it
       }
     })();
 
@@ -156,29 +133,74 @@ export function Shell({ children }: { children: ReactNode }) {
   const initial = (loadSession()?.actorLabel ?? "S").charAt(0).toUpperCase();
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface">
-      {/* Top app bar */}
-      <header className="flex h-16 shrink-0 items-center justify-between border-b border-outline bg-white px-4">
-        <Link href="/" className="flex items-center gap-2 px-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600 text-sm font-bold text-white">
+    <div className="flex min-h-screen bg-surface">
+      {/* Dark sidebar */}
+      <aside className="fixed inset-y-0 left-0 flex w-60 flex-col bg-sidebar">
+        <Link href="/" className="flex items-center gap-2.5 px-5 pb-6 pt-6">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary-400 to-primary-600 text-sm font-bold text-white shadow-glow">
             S
           </span>
-          <Wordmark />
+          <span className="text-[17px] font-semibold tracking-tight text-white">
+            Sera<span className="font-normal text-slate-400">Desk</span>
+          </span>
         </Link>
-        <div className="flex items-center gap-1">
+        <nav className="flex-1 space-y-0.5 px-3">
+          {NAV.map(({ href, label, icon: Icon }) => {
+            const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+            const badge =
+              href === "/approvals" ? approvalsCount : href === "/inbox" ? inboxCount : 0;
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={`group relative flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition-colors ${
+                  active
+                    ? "bg-white/[0.08] text-white"
+                    : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
+                }`}
+              >
+                {active && (
+                  <span className="absolute -left-3 h-5 w-1 rounded-r-full bg-primary-400" />
+                )}
+                <Icon size={16} className={active ? "text-primary-400" : ""} />
+                <span className="flex-1">{label}</span>
+                {badge > 0 && (
+                  <span className="rounded-md bg-primary-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-primary-300">
+                    {badge}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="border-t border-white/[0.06] p-3">
           <Link
             href="/select-position"
-            className="mr-1 hidden items-center rounded-full border border-outline px-4 py-1.5 text-sm text-ink-soft hover:bg-black/[.04] sm:flex"
+            className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-white/[0.05]"
             title="Change acting position"
           >
-            {session.actorLabel ?? "Acting position"}
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-500/20 text-sm font-semibold text-primary-300">
+              {initial}
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-[13px] font-medium text-slate-200">
+                {session.actorLabel ?? "Acting position"}
+              </span>
+              <span className="block text-[11px] text-slate-500">Switch position</span>
+            </span>
           </Link>
+        </div>
+      </aside>
+
+      {/* Workspace */}
+      <div className="ml-60 flex min-h-screen flex-1 flex-col">
+        <header className="sticky top-0 z-40 flex h-14 items-center justify-end gap-1 border-b border-outline bg-white/80 px-6 backdrop-blur">
           <Link
             href="/notifications"
-            className="relative flex h-10 w-10 items-center justify-center rounded-full text-ink-soft hover:bg-black/[.06]"
+            className="relative flex h-9 w-9 items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-slate-100 hover:text-ink"
             title="Notifications"
           >
-            <Bell size={20} />
+            <Bell size={18} />
             {unread > 0 && (
               <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gred px-1 text-[10px] font-bold text-white">
                 {unread}
@@ -187,52 +209,13 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
           <button
             onClick={logout}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-ink-soft hover:bg-black/[.06]"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-slate-100 hover:text-ink"
             title="Sign out"
           >
-            <LogOut size={18} />
+            <LogOut size={17} />
           </button>
-          <span
-            className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-primary-100 text-sm font-medium text-primary-800"
-            title={session.actorLabel ?? ""}
-          >
-            {initial}
-          </span>
-        </div>
-      </header>
-
-      <div className="flex flex-1">
-        {/* Nav rail */}
-        <aside className="w-60 shrink-0 py-4 pl-3 pr-2">
-          <nav className="space-y-1">
-            {NAV.map(({ href, label, icon: Icon }) => {
-              const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-              const badge =
-                href === "/approvals" ? approvalsCount : href === "/inbox" ? inboxCount : 0;
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  className={`flex h-10 items-center gap-4 rounded-full px-5 text-sm transition-colors ${
-                    active
-                      ? "bg-primary-100 font-medium text-primary-900"
-                      : "text-ink-soft hover:bg-black/[.05]"
-                  }`}
-                >
-                  <Icon size={18} className={active ? "text-primary-800" : ""} />
-                  <span className="flex-1">{label}</span>
-                  {badge > 0 && (
-                    <span className="rounded-full bg-primary-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                      {badge}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
-        </aside>
-
-        <main className="min-w-0 flex-1 px-6 py-6">{children}</main>
+        </header>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-8 py-8">{children}</main>
       </div>
     </div>
   );

@@ -62,4 +62,8 @@ test("capture screens", async ({ page }) => {
   await page.waitForURL(/letters\/[0-9a-f-]{36}/);
   await page.waitForTimeout(400);
   await page.screenshot({ path: "shots/04-letter-detail.png" });
+
+  await page.goto("/");
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "shots/05-dashboard.png" });
 });

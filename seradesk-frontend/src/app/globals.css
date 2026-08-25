@@ -3,28 +3,28 @@
 @tailwind utilities;
 
 body {
-  background-color: #f8f9fa;
-  color: #202124;
+  background-color: #f8fafc;
+  color: #0f172a;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 ::selection {
-  background: #b2dfdb;
+  background: #99f6e4;
 }
 
-/* Subtle Google-style scrollbars */
 *::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 *::-webkit-scrollbar-thumb {
-  background: #dadce0;
+  background: #cbd5e1;
   border-radius: 8px;
-  border: 2px solid transparent;
+  border: 3px solid transparent;
   background-clip: content-box;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: #bdc1c6;
-  border: 2px solid transparent;
+  background: #94a3b8;
+  border: 3px solid transparent;
   background-clip: content-box;
 }
 *::-webkit-scrollbar-track {

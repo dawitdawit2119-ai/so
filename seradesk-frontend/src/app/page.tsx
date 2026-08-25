@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Bell,
+  Building2,
   CheckSquare,
-  FolderUp,
   Inbox,
-  LifeBuoy,
+  LayoutTemplate,
   Mail,
   PenSquare,
   UsersRound,
@@ -61,23 +61,23 @@ export default function DashboardPage() {
   }, []);
 
   const statCards = [
-    { href: "/letters", label: "My letters", value: stats?.letters, icon: Mail, tone: "text-primary-700 bg-primary-50" },
-    { href: "/approvals", label: "Awaiting my approval", value: stats?.approvals, icon: CheckSquare, tone: "text-amber-700 bg-amber-50" },
-    { href: "/inbox", label: "Inbox to act on", value: stats?.inbox, icon: Inbox, tone: "text-sky-700 bg-sky-50" },
-    { href: "/notifications", label: "Unread notifications", value: stats?.unread, icon: Bell, tone: "text-rose-700 bg-rose-50" },
+    { href: "/letters", label: "My letters", value: stats?.letters, icon: Mail, tone: "text-primary-600 bg-primary-50" },
+    { href: "/approvals", label: "Awaiting my approval", value: stats?.approvals, icon: CheckSquare, tone: "text-amber-600 bg-amber-50" },
+    { href: "/inbox", label: "Inbox to act on", value: stats?.inbox, icon: Inbox, tone: "text-sky-600 bg-sky-50" },
+    { href: "/notifications", label: "Unread notifications", value: stats?.unread, icon: Bell, tone: "text-rose-600 bg-rose-50" },
   ];
 
   const quickActions = [
     { href: "/letters?compose=1", label: "Write a letter", icon: PenSquare },
-    { href: "/documents", label: "Upload a document", icon: FolderUp },
-    { href: "/helpdesk", label: "Open a ticket", icon: LifeBuoy },
+    { href: "/templates", label: "Design a template", icon: LayoutTemplate },
     { href: "/delegations", label: "Delegate my position", icon: UsersRound },
+    { href: "/identity", label: "Manage people", icon: Building2 },
   ];
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[26px] font-normal text-ink">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">
           {greeting()}
           {actorLabel ? `, ${actorLabel}` : ""}
         </h1>
@@ -89,15 +89,15 @@ export default function DashboardPage() {
           <Link
             key={href}
             href={href}
-            className="group rounded-2xl border border-outline bg-white p-5 transition-shadow hover:shadow-card"
+            className="group rounded-xl border border-outline bg-white p-5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-raised"
           >
-            <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${tone}`}>
-              <Icon size={19} />
+            <span className={`inline-flex h-9 w-9 items-center justify-center rounded-lg ${tone}`}>
+              <Icon size={17} />
             </span>
-            <p className="mt-4 text-3xl font-normal text-ink">
+            <p className="mt-4 text-[28px] font-semibold tracking-tight text-ink">
               {value === undefined ? "…" : value}
             </p>
-            <p className="mt-1 text-sm text-ink-soft group-hover:text-primary-700">{label}</p>
+            <p className="mt-0.5 text-[13px] text-ink-soft group-hover:text-primary-700">{label}</p>
           </Link>
         ))}
       </div>
@@ -107,9 +107,9 @@ export default function DashboardPage() {
           <Link
             key={href}
             href={href}
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-outline bg-white px-5 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-50"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-outline bg-white px-3.5 text-[13px] font-medium text-ink shadow-sm transition-all hover:border-primary-400 hover:text-primary-700"
           >
-            <Icon size={16} />
+            <Icon size={15} className="text-primary-600" />
             {label}
           </Link>
         ))}
@@ -133,7 +133,7 @@ export default function DashboardPage() {
                 <li key={letter.id} className="flex items-center justify-between py-2.5 text-sm">
                   <Link
                     href={`/letters/${letter.id}`}
-                    className="font-medium text-primary-700 hover:underline"
+                    className="font-medium text-ink hover:text-primary-700 hover:underline"
                   >
                     {letter.subject || "(no subject)"}
                   </Link>

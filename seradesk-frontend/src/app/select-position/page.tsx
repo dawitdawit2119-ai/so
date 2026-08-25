@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { UserRound } from "lucide-react";
+import { ChevronRight, UserRound } from "lucide-react";
 import { useAuth, type ActorOption } from "@/lib/auth";
-import { Button, EmptyState, ErrorNote } from "@/components/ui";
+import { Button, EmptyState, ErrorNote, ListSkeleton } from "@/components/ui";
 
 export default function SelectPositionPage() {
   const { session, ready, loadActorOptions, selectActor, logout } = useAuth();
@@ -29,16 +29,14 @@ export default function SelectPositionPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-[420px] rounded-[28px] border border-outline bg-white px-10 py-10">
-        <h1 className="text-2xl font-normal text-ink">Choose how you act</h1>
-        <p className="mb-5 mt-1 text-sm text-slate-500">
+    <div className="flex min-h-screen items-center justify-center bg-surface p-4">
+      <div className="w-full max-w-[440px] rounded-2xl border border-outline bg-white p-8 shadow-card">
+        <h1 className="text-[22px] font-semibold tracking-tight text-ink">Choose how you act</h1>
+        <p className="mb-6 mt-1.5 text-sm text-ink-soft">
           Everything you do is recorded against the position you pick.
         </p>
         <ErrorNote message={error} />
-        {options === null && !error && (
-          <p className="py-6 text-center text-sm text-slate-400">Loading…</p>
-        )}
+        {options === null && !error && <ListSkeleton rows={3} />}
         {options !== null && options.length === 0 && (
           <div className="space-y-4">
             <EmptyState message="You have no active position assignment yet. An administrator must assign you to a position." />
@@ -52,17 +50,23 @@ export default function SelectPositionPage() {
             <button
               key={option.actorId}
               onClick={() => choose(option)}
-              className="flex w-full items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-700 hover:border-primary-400 hover:bg-primary-50"
+              className="group flex w-full items-center gap-3 rounded-xl border border-outline px-4 py-3.5 text-left text-sm font-medium text-ink transition-all hover:border-primary-400 hover:shadow-glow"
             >
-              <UserRound size={18} className="text-primary-500" />
-              <span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
+                <UserRound size={17} />
+              </span>
+              <span className="flex-1">
                 {option.label}
                 {option.delegated && (
-                  <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                  <span className="ml-2 rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
                     ACTING
                   </span>
                 )}
               </span>
+              <ChevronRight
+                size={16}
+                className="text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-primary-500"
+              />
             </button>
           ))}
         </div>
