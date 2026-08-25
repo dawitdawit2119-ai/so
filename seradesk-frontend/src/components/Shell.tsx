@@ -8,22 +8,26 @@ import {
   Building2,
   CalendarClock,
   CheckSquare,
+  FolderOpen,
   Inbox,
   LayoutTemplate,
+  LifeBuoy,
   LogOut,
   Mail,
   MessageSquareWarning,
   UsersRound,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { api, loadSession } from "@/lib/api";
+import { API_BASE, api, loadSession } from "@/lib/api";
 
 const NAV = [
   { href: "/letters", label: "Letters", icon: Mail },
   { href: "/approvals", label: "Approvals", icon: CheckSquare },
   { href: "/inbox", label: "Inbox", icon: Inbox },
+  { href: "/documents", label: "Documents", icon: FolderOpen },
   { href: "/templates", label: "Templates", icon: LayoutTemplate },
   { href: "/reservations", label: "Reservations", icon: CalendarClock },
+  { href: "/helpdesk", label: "Helpdesk", icon: LifeBuoy },
   { href: "/complaints", label: "Complaints", icon: MessageSquareWarning },
   { href: "/delegations", label: "Delegations", icon: UsersRound },
   { href: "/identity", label: "Identity", icon: Building2 },
@@ -70,10 +74,37 @@ export function Shell({ children }: { children: ReactNode }) {
       }
     };
     poll();
-    const timer = setInterval(poll, 15000);
+    const timer = setInterval(poll, 30000);
+
+    // Live pushes over STOMP; polling stays as the fallback.
+    let deactivate: (() => void) | undefined;
+    (async () => {
+      try {
+        const [{ Client }, { default: SockJS }] = await Promise.all([
+          import("@stomp/stompjs"),
+          import("sockjs-client"),
+        ]);
+        const client = new Client({
+          webSocketFactory: () => new SockJS(`${API_BASE}/ws-seradesk`) as WebSocket,
+          reconnectDelay: 5000,
+        });
+        client.onConnect = () => {
+          const tenantId = loadSession()?.tenantId;
+          if (tenantId) {
+            client.subscribe(`/topic/tenant/${tenantId}`, () => poll());
+          }
+        };
+        client.activate();
+        deactivate = () => client.deactivate();
+      } catch {
+        // no live channel — polling covers it
+      }
+    })();
+
     return () => {
       cancelled = true;
       clearInterval(timer);
+      deactivate?.();
     };
   }, [session?.actorId]);
 

@@ -48,7 +48,7 @@ services:
     build:
       context: ./seradesk-platform
       dockerfile: Dockerfile
-    container_name: seradesk_backend_kernel
+    container_name: seradesk_backend
     ports:
       - "8085:8080"
     environment:
@@ -56,7 +56,15 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgrespassword
       SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: "6379"
       SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      # Server-side storage ops go through the docker network; presigned URLs
+      # are signed against the host-mapped port so browsers can use them.
+      SERADESK_STORAGE_ENDPOINT: http://minio:9000
+      SERADESK_STORAGE_PUBLICENDPOINT: http://localhost:9099
+      SERADESK_CORS_ALLOWEDORIGINS: http://localhost:3000
+      SERADESK_PUBLICBASEURL: http://localhost:8085
     depends_on:
       postgres:
         condition: service_healthy
@@ -71,7 +79,10 @@ services:
     build:
       context: ./seradesk-frontend
       dockerfile: Dockerfile
-    container_name: seradesk_frontend_ui
+      args:
+        # Baked into the client bundle: the backend URL as the BROWSER sees it.
+        NEXT_PUBLIC_API_BASE: http://localhost:8085
+    container_name: seradesk_frontend
     ports:
       - "3000:3000"
     environment:

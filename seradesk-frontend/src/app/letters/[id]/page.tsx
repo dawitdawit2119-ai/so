@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { FileDown, FileText, Flame, Paintbrush, Paperclip, Pencil, Save, Send, Truck } from "lucide-react";
 import { AssetLibrary, type AssetInfo } from "@/components/canvas/AssetLibrary";
+import { PositionPicker } from "@/components/PositionPicker";
 import type { CanvasEditorHandle } from "@/components/canvas/CanvasEditor";
 import { PAGE_WIDTH, newId, parseLayout, type CanvasElement } from "@/components/canvas/types";
 import { downloadDataUrl, exportPdfFromImages, snapshotElement } from "@/lib/exporters";
@@ -40,8 +41,8 @@ export default function LetterDetailPage() {
   const [attachments, setAttachments] = useState<AttachmentResponse[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [dispatching, setDispatching] = useState(false);
-  const [recipients, setRecipients] = useState("");
-  const [cc, setCc] = useState("");
+  const [recipients, setRecipients] = useState<string[]>([]);
+  const [cc, setCc] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [customizing, setCustomizing] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -99,8 +100,8 @@ export default function LetterDetailPage() {
   const dispatch = () =>
     act(async () => {
       await api.patch(`/api/v2/letters/${id}/dispatch`, {
-        recipientPositionIds: recipients.split(",").map((s) => s.trim()).filter(Boolean),
-        ccPositionIds: cc.split(",").map((s) => s.trim()).filter(Boolean),
+        recipientPositionIds: recipients,
+        ccPositionIds: cc,
       });
       setDispatching(false);
     });
@@ -414,16 +415,14 @@ export default function LetterDetailPage() {
       {dispatching && (
         <Modal title="Dispatch letter" onClose={() => setDispatching(false)}>
           <div className="space-y-4">
-            <Input
-              label="Recipient position IDs (comma-separated)"
-              value={recipients}
-              onChange={(e) => setRecipients(e.target.value)}
-            />
-            <Input
-              label="CC position IDs (comma-separated)"
-              value={cc}
-              onChange={(e) => setCc(e.target.value)}
-            />
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-ink-soft">Recipients (for action)</p>
+              <PositionPicker multi selected={recipients} onChange={(ids) => setRecipients(ids)} />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-ink-soft">CC (for information)</p>
+              <PositionPicker multi selected={cc} onChange={(ids) => setCc(ids)} />
+            </div>
             <ErrorNote message={error} />
             <Button className="w-full" onClick={dispatch} disabled={busy}>
               {busy ? "Dispatching…" : "Dispatch with reference number"}

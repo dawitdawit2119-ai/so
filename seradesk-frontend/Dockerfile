@@ -1,6 +1,10 @@
 # Build Stage
 FROM node:20-alpine AS builder
 WORKDIR /app
+# The API base is baked into the client bundle at build time — it must be the
+# URL the BROWSER can reach (the host-mapped backend port).
+ARG NEXT_PUBLIC_API_BASE=http://localhost:8085
+ENV NEXT_PUBLIC_API_BASE=$NEXT_PUBLIC_API_BASE
 COPY package.json ./
 RUN npm install --legacy-peer-deps
 COPY . .

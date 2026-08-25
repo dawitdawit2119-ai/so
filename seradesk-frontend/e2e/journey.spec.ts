@@ -144,7 +144,8 @@ test("director approves from the queue and dispatches with a reference number", 
   await page.goto(letterUrl);
   await expect(page.getByText("APPROVED").first()).toBeVisible();
   await page.getByRole("button", { name: "Dispatch" }).click();
-  await page.getByLabel(/Recipient position IDs/).fill(expertPositionId);
+  // Pick the expert position in the recipients picker (first of the two pickers).
+  await page.getByRole("button", { name: users.expert.label }).first().click();
   await page.getByRole("button", { name: "Dispatch with reference number" }).click();
   await expect(page.getByText(/E2E\/\d{4}\/\d{4}/).first()).toBeVisible();
 });

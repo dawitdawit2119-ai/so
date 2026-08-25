@@ -1,6 +1,7 @@
 package com.seradesk.core.storage;
 
 import io.minio.BucketExistsArgs;
+import io.minio.GetObjectArgs;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
@@ -24,15 +25,29 @@ class MinioStorageAdapter implements StorageProviderPort {
     private static final Logger log = LoggerFactory.getLogger(MinioStorageAdapter.class);
 
     private final MinioClient client;
+    /**
+     * Signs presigned URLs against the endpoint BROWSERS can reach. Inside
+     * docker-compose the backend talks to {@code minio:9000} but clients hit
+     * the host-mapped port — presigning is pure computation, so a second
+     * client with the public endpoint needs no connectivity.
+     */
+    private final MinioClient presignClient;
     private final String bucket;
     private volatile boolean bucketEnsured;
 
     MinioStorageAdapter(@Value("${seradesk.storage.endpoint:http://localhost:9000}") String endpoint,
+                        @Value("${seradesk.storage.public-endpoint:}") String publicEndpoint,
                         @Value("${seradesk.storage.access-key:minioadmin}") String accessKey,
                         @Value("${seradesk.storage.secret-key:minioadminpassword}") String secretKey,
                         @Value("${seradesk.storage.bucket:seradesk}") String bucket) {
         this.client = MinioClient.builder()
                 .endpoint(endpoint)
+                .credentials(accessKey, secretKey)
+                .build();
+        String signingEndpoint = publicEndpoint == null || publicEndpoint.isBlank()
+                ? endpoint : publicEndpoint;
+        this.presignClient = MinioClient.builder()
+                .endpoint(signingEndpoint)
                 .credentials(accessKey, secretKey)
                 .build();
         this.bucket = bucket;
@@ -42,7 +57,7 @@ class MinioStorageAdapter implements StorageProviderPort {
     public String presignedUploadUrl(String objectKey, Duration expiry) {
         ensureBucket();
         try {
-            return client.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
+            return presignClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
                     .method(Method.PUT)
                     .bucket(bucket)
                     .object(objectKey)
@@ -57,7 +72,7 @@ class MinioStorageAdapter implements StorageProviderPort {
     public String presignedDownloadUrl(String objectKey, Duration expiry) {
         ensureBucket();
         try {
-            return client.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
+            return presignClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
                     .method(Method.GET)
                     .bucket(bucket)
                     .object(objectKey)
@@ -81,6 +96,16 @@ class MinioStorageAdapter implements StorageProviderPort {
             throw new IllegalStateException("Failed to stat object " + objectKey, e);
         } catch (Exception e) {
             throw new IllegalStateException("Failed to stat object " + objectKey, e);
+        }
+    }
+
+    @Override
+    public byte[] getObjectBytes(String objectKey) {
+        ensureBucket();
+        try (var stream = client.getObject(GetObjectArgs.builder().bucket(bucket).object(objectKey).build())) {
+            return stream.readAllBytes();
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to read object " + objectKey, e);
         }
     }
 

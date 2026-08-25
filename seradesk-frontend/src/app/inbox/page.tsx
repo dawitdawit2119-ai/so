@@ -30,7 +30,23 @@ export default function InboxPage() {
   const [reassigning, setReassigning] = useState<string | null>(null);
   const [remark, setRemark] = useState("");
   const [target, setTarget] = useState("");
+  const [directReports, setDirectReports] = useState<{ id: string; title: string }[]>([]);
   const [busy, setBusy] = useState(false);
+
+  const openReassign = async (deliveryId: string) => {
+    setReassigning(deliveryId);
+    setTarget("");
+    try {
+      const me = await api.get<{ positionId: string }>("/api/v2/identity/me/actor");
+      setDirectReports(
+        await api.get<{ id: string; title: string }[]>(
+          `/api/v2/identity/positions/${me.positionId}/direct-reports`,
+        ),
+      );
+    } catch {
+      setDirectReports([]);
+    }
+  };
 
   const reload = useCallback(async () => {
     try {
@@ -126,7 +142,7 @@ export default function InboxPage() {
                     >
                       Reject
                     </Button>
-                    <Button variant="secondary" onClick={() => setReassigning(delivery.id)}>
+                    <Button variant="secondary" onClick={() => openReassign(delivery.id)}>
                       Reassign
                     </Button>
                   </>
@@ -170,11 +186,28 @@ export default function InboxPage() {
       {reassigning && (
         <Modal title="Reassign to a direct report" onClose={() => setReassigning(null)}>
           <div className="space-y-4">
-            <Input
-              label="Target position ID (must report to your position)"
-              value={target}
-              onChange={(e) => setTarget(e.target.value)}
-            />
+            <label className="block text-sm">
+              <span className="mb-1.5 block text-xs font-medium text-ink-soft">
+                Direct report to hand this to
+              </span>
+              <select
+                className="h-10 w-full rounded-lg border border-outline bg-white px-3 text-sm"
+                value={target}
+                onChange={(e) => setTarget(e.target.value)}
+              >
+                <option value="">Choose a position…</option>
+                {directReports.map((position) => (
+                  <option key={position.id} value={position.id}>
+                    {position.title}
+                  </option>
+                ))}
+              </select>
+              {directReports.length === 0 && (
+                <span className="mt-1 block text-xs text-slate-400">
+                  No positions report to yours.
+                </span>
+              )}
+            </label>
             <TextArea label="Remark (optional)" value={remark} onChange={(e) => setRemark(e.target.value)} />
             <ErrorNote message={error} />
             <Button

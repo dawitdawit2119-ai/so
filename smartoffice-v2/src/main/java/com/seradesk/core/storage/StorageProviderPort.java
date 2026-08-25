@@ -18,4 +18,7 @@ public interface StorageProviderPort {
 
     /** Whether the object exists (used to confirm an upload actually happened). */
     boolean objectExists(String objectKey);
+
+    /** The object's bytes — for server-side rendering (PDF letterheads, previews). */
+    byte[] getObjectBytes(String objectKey);
 }

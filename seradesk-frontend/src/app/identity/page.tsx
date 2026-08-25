@@ -12,6 +12,7 @@ import {
   type RoleResponse,
 } from "@/lib/api";
 import { Button, Card, EmptyState, ErrorNote, Input, Modal, StatusBadge } from "@/components/ui";
+import { PositionPicker } from "@/components/PositionPicker";
 
 const TABS = ["Organizations", "Departments", "Positions", "Employees", "Roles"] as const;
 
@@ -414,16 +415,13 @@ function Employees({ onError }: { onError: (m: string | null) => void }) {
                   </li>
                 ))}
               </ul>
-              <div className="flex items-end gap-2">
-                <div className="flex-1">
-                  <Input
-                    label="Position ID"
-                    value={positionId}
-                    onChange={(e) => setPositionId(e.target.value)}
-                  />
-                </div>
-                <Button onClick={assign}>Assign</Button>
-              </div>
+              <PositionPicker
+                selected={positionId ? [positionId] : []}
+                onChange={(ids) => setPositionId(ids[0] ?? "")}
+              />
+              <Button className="mt-2 w-full" onClick={assign} disabled={!positionId}>
+                Assign to selected position
+              </Button>
             </div>
             <div>
               <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
